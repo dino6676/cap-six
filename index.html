@@ -247,7 +247,7 @@ textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line
 <body>
 <div class="app">
 <aside>
-  <div class="brand"><div class="logo"><i>6</i></div><div><b>Cap Six</b><small>Objectif 6/6 · blancs du 4 janv.</small></div></div>
+  <div class="brand"><div class="logo"><i>6</i></div><div><b>Cap Six</b><small>Objectif 6/6 · blancs du 11 janv.</small></div></div>
   <button class="search" id="palBtn">⌕ Rechercher un bloc… <kbd>⌘K</kbd></button><div id="navs"></div>
   <div class="side-foot">
     <div class="sync"><span class="dot" id="syncDot"></span><span id="syncTxt">Sauvegarde locale</span></div>
@@ -264,6 +264,7 @@ textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line
   <section class="view" id="v-dl"></section>
   <section class="view" id="v-stats"></section>
   <section class="view" id="v-meth"></section>
+  <section class="view" id="v-lib"></section>
   <section class="view" id="v-set"></section>
 </main>
 </div>
@@ -276,10 +277,10 @@ textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line
 <tr><td><kbd>T</kbd></td><td>Revenir à aujourd'hui</td></tr>
 <tr><td><kbd>F</kbd></td><td>Lancer le focus sur le bloc en cours (ou le suivant)</td></tr>
 <tr><td><kbd>Espace</kbd></td><td>Cocher le bloc en cours</td></tr>
-<tr><td><kbd>1</kbd>…<kbd>9</kbd></td><td>Changer de vue</td></tr>
+<tr><td><kbd>1</kbd>…<kbd>9</kbd>, <kbd>0</kbd></td><td>Changer de vue (0 = réglages)</td></tr>
 <tr><td><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd></td><td>Rechercher n'importe quel bloc</td></tr>
 <tr><td><kbd>Échap</kbd></td><td>Fermer</td></tr>
-</table><p style="color:var(--mute);font-size:12px">Synchronisation et installation : onglet Réglages & aide (touche 9).</p><button class="btn sm" onclick="document.getElementById('help').classList.remove('on')">OK</button></div></div>
+</table><p style="color:var(--mute);font-size:12px">Synchronisation et installation : onglet Réglages & aide (touche 0).</p><button class="btn sm" onclick="document.getElementById('help').classList.remove('on')">OK</button></div></div>
 
 <script>
 /* =========================================================
@@ -287,11 +288,11 @@ textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line
    ========================================================= */
 const SUBJ={M:["Maths","var(--M)"],F:["Français","var(--F)"],H:["Histoire","var(--H)"],G:["Géographie","var(--G)"],A:["Anglais","var(--A)"],S:["Sport","var(--S)"],R:["Repos / bilan","var(--R)"]};
 const TYPES={lecture:"Lecture",exos:"Exercices",redac:"Rédaction",oral:"Oral",flash:"Rappel actif",audio:"Audio",fiche:"Fiche",exam:"Examen",sport:"Sport",bilan:"Bilan",chrono:"Chrono"};
-const START="2026-11-17",END="2027-01-08",SPORT_START="2026-11-30",VAC_START="2026-12-24",EXAM_START="2027-01-04";
+const START="2026-12-11",END="2027-01-14",SPORT_START="2026-11-30",VAC_START="2026-12-24",VAC_END="2027-01-04",EXAM_START="2027-01-11";
 
 function tpl(ds){
   const w=parse(ds).getDay(), sp=ds>=SPORT_START;
-  if(ds>=VAC_START) return [["v1","08h00–10h00"],["@","10h00–10h15","Pause"],["v2","10h15–12h15"],["@","12h15–13h30","Déjeuner + 15 min de marche"],["v3","13h30–15h30"],["SPORT","15h45–17h15"],["v4","17h30–19h00"],["@","19h00–20h00","Dîner"],["v5","20h00–21h30"]];
+  if(ds>=VAC_START&&ds<VAC_END) return [["v1","08h00–10h00"],["@","10h00–10h15","Pause"],["v2","10h15–12h15"],["@","12h15–13h30","Déjeuner + 15 min de marche"],["v3","13h30–15h30"],["SPORT","15h45–17h15"],["v4","17h30–19h00"],["@","19h00–20h00","Dîner"],["v5","20h00–21h30"]];
   return {
    1:[["matin","06h45–07h40"],["aller","07h55–08h30"],["@","08h30–12h30","Cours · Maths ×2, Anglais ×3"],sp?["SPORT","12h40–14h10"]:["midi","12h40–14h15"],["@","14h30–17h10","Cours · Français ×3"],["retour","17h10–17h45"],["s1","18h00–19h15"],["@","19h15–19h45","Dîner"],["s2","19h45–21h00"],["s3","21h10–21h50"]],
    2:[["matin","06h45–07h40"],["aller","07h55–08h30"],["@","08h30–12h45","Cours · Géographie ×3 (+ oraux de géo dès 11h15)"],["midi","12h50–13h55"],["@","14h00–16h30","Cours · Maths ×3"],["retour","16h30–17h05"],sp?["SPORT","17h15–18h45"]:["s1","17h20–18h45"],["@","18h50–19h20","Dîner"],["s2","19h30–20h50"],["s3","21h00–21h50"]],
@@ -303,349 +304,249 @@ function tpl(ds){
   }[w];
 }
 function commute(ds){
-  if(ds>=VAC_START) return null;
-  if(ds<"2026-11-20") return ["F","audio","Résumés audio Montaigne / Diderot",""];
-  if(ds<="2026-12-10") return ["A","audio","Jane Eyre · audiobook","Version anglaise, vitesse 1.25×|À la descente : résume la scène en 2 phrases à voix basse"];
-  if(ds<="2026-12-13") return ["A","audio","Réécoute de tes enregistrements","Frost, Dickinson, fiches d'histoire"];
-  return ["A","audio","The Handmaid's Tale · audiobook","Version anglaise, vitesse 1.25×|Note 1 citation marquante en arrivant"];
+  if(ds>=VAC_START&&ds<VAC_END) return null;
+  if(ds<VAC_START) return ["A","audio","Jane Eyre · audiobook","Version anglaise, vitesse 1.25×|À la descente : résume la scène en 2 phrases à voix basse"];
+  return ["H","audio","Tes enregistrements (histoire, Frost, Dickinson)","Réécoute tes résumés oraux"];
 }
 
 /* Plan jour par jour : [matière, type, titre, étapes séparées par |] */
 const P={
-"2026-11-12":{matin:null,aller:null,
- midi:["H","lecture","Inde anglaise · p. 1–20","Sommaire du dossier en 5 min : repère les grandes parties|Lecture active p. 1–20 : titres, dates, acteurs, chiffres|Fiche : 5 lignes de résumé + 5 dates"],
- s2:["M","exos","Analyse S1 · zéros (Δ) — ex. 1","Vidéo Yvan Monka « Résoudre une équation du second degré » (15 min)|Fiche : Δ = b² − 4ac, 3 cas, racines, forme factorisée a(x−x₁)(x−x₂)|Ex. 1 A–F : affines, Δ, mise en évidence de x pour les cubiques (E, F)|Ex. 1 G–L : produits de facteurs → chaque facteur = 0|Vérifie avec les réponses en fin de série · explique Δ à voix haute 3 min"],
- s3:["F","lecture","Montaigne · « Des Cannibales » (1re moitié)","Lecture en français modernisé|Surligne chaque passage sur « barbare » / « sauvage »|5 citations sur fiche"]},
-"2026-11-13":{
- matin:["H","lecture","Inde anglaise · p. 21–39","Lecture active|Complète la chronologie 1757 →"],
- midi:["F","lecture","Montaigne · « Des Cannibales » (2e moitié)","Fin du chapitre|5 citations de plus (10 au total)"],
- s1:["M","exos","Analyse S1 · tableaux de signes + inéquations — ex. 2","Vidéo « Signe d'un trinôme » (Yvan Monka)|Règle : signe de a à l'extérieur des racines, contraire entre elles|Ex. 2A : tableau de signes des 12 fonctions (une ligne par facteur)|Ex. 2B : lis les solutions des 12 inéquations dans les tableaux (crochets ouverts / fermés !)|Corrige avec les réponses Z et S"],
- s2:["H","lecture","Inde anglaise · p. 40–55","Lecture active|Fiche de la partie"],
- s3:["F","fiche","Fiche Montaigne","Thèse : le relativisme (« chacun appelle barbarie ce qui n'est pas de son usage »)|Contexte : Grandes Découvertes, guerres de religion|10 citations classées par idée|Raconte l'œuvre en 3 min à voix haute"]},
-"2026-11-14":{
- b1:["M","exos","Analyse S3 · graphes, zéros, intersections, paramètres","Ex. 1 : tracer 4−2x, x²−2, x³−x, |1−x²||Ex. 2 : zéros (x−x³, x⁴−4x², …)|Ex. 3 : intersection f = g → f − g = 0|Ex. 4-6 (type examen) : paramètre b ou h → condition sur Δ (Δ < 0, Δ = 0)"],
- b2:["M","exos","Analyse S4 · définitions, pentes, dérivées","Ex. 1 : 5 définitions par cœur (zéro, intersection, pente, tangente, dérivée), en phrases complètes|Ex. 2 : pentes lues sur les graphes|Ex. 3 : dérivées A–I, toutes les étapes écrites|Ex. 5-6 : vrai/faux + réflexion"],
- b3:["F","lecture","Diderot · Supplément au Voyage de Bougainville · ch. I–III","Personnages : A et B, Orou, l'aumônier, le vieillard|Note les thèses de chaque chapitre"],
- b4:["F","fiche","Diderot · ch. IV–V + fiche œuvre","Fin de lecture|Fiche : nature vs lois civiles et religieuses, critique de la morale européenne, forme du dialogue|10 citations"],
- b5:["H","lecture","Inde anglaise · p. 56–70","Lecture active|Fiche des p. 40–70"],
- b6:["A","oral","Frost · poème 1","Lis-le 3 fois à voix haute|Sens littéral en 3 phrases|3 procédés + 3 citations|Analyse orale enregistrée (3 min)"]},
-"2026-11-15":{custom:[
- ["20h00–21h00","M","exos","Analyse S1 · Δ, zéros et signes (version condensée)","Vidéo Yvan Monka « second degré » en 1.5× (10 min) → fiche Δ = b² − 4ac, 3 cas, racines|Ex. 1 : A, C, D, E, G, I seulement (affine, Δ, mise en évidence, produit)|Ex. 2 : tableaux de signes + inéquations de ces 6 fonctions|Vérifie avec les réponses Z et S"],
- ["21h10–22h00","F","lecture","Montaigne · « Des Cannibales » (1re moitié)","Texte en français modernisé|Surligne « barbare » / « sauvage »|5 citations sur fiche"],
- ["22h30","R","bilan","Coucher","Réveil 06h30 demain : la semaine est dense"]]},
-"2026-11-16":{
- matin:["H","lecture","Inde anglaise · p. 1–25 (rattrapage)","Sommaire du dossier en 5 min|Lecture active : dates, acteurs, chiffres|Chronologie à partir de 1757"],
- aller:["F","audio","Résumé audio / vidéo de « Des Cannibales »","Une vidéo de résumé-analyse en 1.25×"],
- midi:["M","exos","Dérivées · S4 ex. 3 + S5 ex. 1","Règles : (xⁿ)' = n·xⁿ⁻¹, (uv)' = u'v + uv', (u/v)' = (u'v − uv')/v²|S4 ex. 3 : A à I, toutes les étapes|S5 ex. 1 : A, B, D, E (produit, carré, quotient)"],
- retour:["F","audio","Résumé audio / vidéo du Supplément au Voyage de Bougainville",""],
- s1:["F","fiche","Montaigne · 2e moitié + fiche","Fin du texte|Fiche : thèse du relativisme (« chacun appelle barbarie ce qui n'est pas de son usage »), contexte, 10 citations classées|Raconte l'œuvre 3 min à voix haute"],
- s2:["M","exos","Exponentielle · cours + S8 ex. 1","Vidéo « fonction exponentielle » : eˣ > 0, (eˣ)' = eˣ, (e^u)' = u'·e^u|S8 ex. 1 : les 10 dérivées, sous forme factorisée|Corrige avec les réponses"],
- s3:["H","lecture","Inde anglaise · p. 26–45",""]},
-"2026-11-17":{matin:null,aller:null,midi:null,
- retour:["F","audio","Résumé audio / vidéo de « Des Cannibales » (Montaigne)","Une vidéo de résumé-analyse en 1.25×"],
- s1:["M","exos","Géométrie S1 · vecteurs (à rendre jeudi)","Ex. 1 : représenter chaque vecteur + norme ‖a‖ = √(a₁² + a₂²)|Ex. 2 : norme imposée (équation en a₂), vecteur à composantes égales, colinéarité : b = λ·a, même sens si λ > 0|Ex. 3 : combinaisons linéaires (2a + 4b…)|Rédaction propre directement sur la copie à rendre"],
- s2:["M","exos","Géométrie S2 · aires — ex. 1","Aire du parallélogramme = |a₁b₂ − a₂b₁| ; triangle = la moitié|Q. 4-5 : aire imposée → équation (attention à la valeur absolue : 2 solutions)|Copie propre"],
- s3:["H","lecture","Inde anglaise · p. 70–95 (pour le cours de demain)","Lecture active : dates, acteurs, chiffres|5 lignes de fiche"]},
-"2026-11-18":{
- matin:["H","lecture","Inde anglaise · p. 96–117 (pour le cours)","Lecture rapide|Relis ta fiche juste avant d'entrer en classe"],
- aller:["F","audio","Résumé audio de « Des Cannibales » (2e écoute)",""],
- midi:["F","lecture","Montaigne · « Des Cannibales » (1re moitié)","Français modernisé|Surligne « barbare » / « sauvage »|5 citations"],
- retour:["F","audio","Résumé audio / vidéo du Supplément au Voyage de Bougainville",""],
- s1:["M","exos","Géométrie S2 · produit scalaire, angle — ex. 2 + copie S1-S2 finale","⟨a,b⟩ = a₁b₁ + a₂b₂ ; perpendiculaires ⇔ ⟨a,b⟩ = 0|cos θ = ⟨a,b⟩ / (‖a‖·‖b‖)|Relecture des deux séries → dans le sac pour jeudi 8h30"],
- s2:["F","fiche","Montaigne · 2e moitié + fiche","Thèse : relativisme (« chacun appelle barbarie ce qui n'est pas de son usage »)|Contexte : Grandes Découvertes, guerres de religion|10 citations classées · raconte l'œuvre 3 min à voix haute"],
- s3:["H","lecture","Inde anglaise · p. 117–140",""]},
-"2026-11-19":{
- matin:["H","lecture","Inde anglaise · p. 140 → fin (pour le cours)",""],
- aller:["F","audio","Résumé audio du Supplément (2e écoute)",""],
- midi:["F","lecture","Diderot · Supplément · ch. I à III","Personnages : A et B, Orou, l'aumônier, le vieillard|Thèse de chaque chapitre"],
- retour:["F","audio","Une vidéo « réussir la dissertation »",""],
- s2:["F","fiche","Diderot · ch. IV-V + fiche + tableau Montaigne / Diderot","Nature vs lois civiles et religieuses, critique de la morale européenne, dialogue|10 citations|Tableau : regard sur l'autre, nature / civilisation, critique de l'Europe, forme"],
- s3:["F","fiche","Méthode de la dissertation + plan-type « Ici et l'ailleurs »","Onglet Méthodes → fiche d'une page|Un plan en 3 parties avec exemples"]},
-"2026-11-20":{exam:"Examen écrit · Français : « Ici et l'ailleurs » (Montaigne, Diderot)",
- matin:["F","flash","Relecture calme","Fiches, plan-type, 15 citations|Aucun nouveau contenu"],
- aller:["F","audio","Tes enregistrements Montaigne / Diderot",""],
- midi:["F","oral","Échauffement","3 sujets → problématique + plan en 5 min chacun"],
- retour:["R","bilan","Pause",""],
- s1:["M","exos","Analyse S1 · zéros (Δ), signes, inéquations","Fiche Δ = b² − 4ac, 3 cas, racines, forme factorisée|Ex. 1 A–L : affines, Δ, mise en évidence de x, produits|Ex. 2 : tableaux de signes + inéquations (crochets ouverts / fermés)|Corrige avec Z et S"],
- s2:["A","oral","Frost · poème 1","Lis-le 3 fois à voix haute|Sens littéral en 3 phrases|3 procédés + 3 citations|Analyse orale enregistrée (3 min)"],
- s3:["R","bilan","Débrief de l'examen de français + coucher tôt",""]},
-"2026-11-21":{
- b1:["M","exos","Analyse S2 · transformations, fonctions par points","Ex. 1 : −g, g(−x), |g|, 2−f, f+g, f·g|Ex. 2-3 : affine par 2 points, parabole par 3 points (système)|Ex. 4-5 : équations depuis un graphe, intersections"],
- b2:["M","exos","Analyse S3 · graphes, intersections, paramètres","Ex. 1 : tracer 4−2x, x²−2, x³−x, |1−x²||Ex. 3 : intersection f = g ⇔ f − g = 0|Ex. 4-6 (type examen) : paramètre → condition sur Δ (Δ < 0, Δ = 0)"],
- b3:["A","oral","Frost · poèmes 2 et 3","Même protocole pour chacun"],
- b4:["M","exos","Analyse S4 · définitions, pentes, dérivées","Ex. 1 : 5 définitions par cœur, en phrases complètes|Ex. 2 : pentes lues sur les graphes|Ex. 3 : dérivées A–I, toutes les étapes|Ex. 5-6 : vrai / faux"],
- b5:["H","lecture","Histoire de l'Inde moderne · p. 225–260","Lecture active"],
- b6:["A","oral","Frost · poème 4",""]},
-"2026-11-22":{
- b1:["M","exos","Analyse S5 · dérivées produit / quotient, tangentes, variations","(uv)' = u'v + uv' ; (u/v)' = (u'v − uv')/v²|Ex. 2 : pente de tangente, points où f' = 1, sommets|Ex. 3-4 : tableaux de variation (f' → zéros → signe de f' → variations)"],
- b2:["A","oral","Frost · poèmes 5 et 6",""],
- b3:["M","chrono","Cours primitives et aires, puis Analyse S6 au chrono","Vidéo « primitive et aire » : primitive de xⁿ, aire = F(b) − F(a)|S6 en conditions d'examen (46 pts, ~1h30) : temps proportionnel aux points|Correction + cahier d'erreurs"],
- b4:["H","lecture","Inde moderne · p. 261–294","Pour le cours du 25/11"],
- b5:["A","oral","Frost · poème 7 + bilan de la semaine","Tableau poèmes × thèmes × citations"]},
-"2026-11-23":{
- matin:["A","flash","Citations Frost","3 par poème, à réciter"],
- aller:["A","audio","Tes enregistrements Frost",""],
- midi:["M","exos","Géométrie S3 · points, aires, division d'un segment — ex. 1-4","Point C : AC colinéaire à AB et ‖AC‖ = 10|Aire du triangle OAB, point sur un axe|Points qui divisent AB en 3|Carré ABCD"],
- retour:["A","audio","Tes enregistrements Frost",""],
- s1:["A","redac","Plans détaillés · poèmes 1, 2, 3","Thesis + 3 parties + citations"],
- s2:["M","exos","Analyse S7 · optimisation — problèmes 1 à 5","Inconnues → contrainte → fonction d'une variable → f' = 0 → tableau → phrase de conclusion|Vérifie avec les réponses données"],
- s3:["H","lecture","Inde moderne · p. 295–315",""]},
-"2026-11-24":{
- matin:["H","fiche","Inde moderne · fiche p. 225–294","1 page"],
- aller:["A","audio","Tes enregistrements Frost",""],
- midi:["M","exos","Analyse S8 · dérivées de l'exponentielle — ex. 1","(eˣ)' = eˣ, (e^u)' = u'·e^u, produit|10 dérivées factorisées"],
- retour:["A","audio","Tes enregistrements Frost",""],
- s1:["A","chrono","Essay chrono 1h25 · un poème de Frost","Thesis statement, PEAL, conclusion"],
- s2:["M","exos","Analyse S8 · études de x·eˣ et x²·eˣ — ex. 2-3","Zéros, tangentes horizontales, inflexion (f'' = 0)|Primitive : vérifier F' = f · aire entre 0 et 1 · tangente en x = 1"],
- s3:["A","redac","Plans détaillés · poèmes 4 et 5",""]},
-"2026-11-25":{
- matin:["H","flash","Révolte des cipayes (1857)","Relis ta fiche avant l'exposé en classe"],
- aller:["A","audio","Tes enregistrements Frost",""],
- midi:["M","exos","Géométrie S3 · triangles rectangles — ex. 5-7","Rectangle en A ⇔ ⟨AB, AC⟩ = 0|Aire imposée → point D"],
- retour:["A","audio","Tes enregistrements Frost",""],
- s1:["H","lecture","Inde moderne · p. 316–349","Pour le cours de demain"],
- s2:["A","redac","Plans détaillés · poèmes 6 et 7",""],
- s3:["M","exos","Analyse S9 · limites et asymptotes — ex. 1","Limites en ±∞ des 8 fonctions (eˣ → 0 en −∞)|Asymptote horizontale y = a"]},
-"2026-11-26":{
- matin:["A","oral","Tour des 7 poèmes à voix haute","7 min de discours par poème"],
- aller:["A","audio","Tes enregistrements Frost",""],
- midi:["H","fiche","Inde moderne · fiche p. 295–349",""],
- retour:["A","audio","Tes enregistrements Frost",""],
- s2:["M","exos","Analyse S9 · étude de 1 + 2x·eˣ — ex. 2","f', sommet, asymptote, graphe|Droite d, aire entre f et d avec F|Maximum de g − f"],
- s3:["A","flash","Relecture des 7 plans + 20 citations incontournables",""]},
-"2026-11-27":{exam:"Examen écrit · Anglais : dissertation sur Robert Frost",
- matin:["A","flash","Relecture calme des citations","Aucun nouveau contenu"],
- aller:["A","audio","Tes enregistrements Frost",""],
- midi:["A","oral","Échauffement","2 sujets → thesis statement + plan en 5 min"],
- s1:["M","exos","Analyse S10 · équations eˣ et ln — ex. 1-2","eˣ = a ⇔ x = ln a ; ln x = b ⇔ x = eᵇ"],
- s2:["M","exos","Analyse S10 · ln, tangentes, aire, modèle — ex. 3-5","Tangentes en 1 et e, primitive x(ln x − 1), aires|Ex. 5 : 20 + 70·e^(−0,05x) (résoudre avec ln, limite)"],
- s3:["R","bilan","Débrief de l'essay",""]},
-"2026-11-28":{
- b1:["M","exos","Analyse S11 · domaines de définition","ln(u) → u > 0 ; 1/u → u ≠ 0 ; √u → u ≥ 0 (tableau de signes)|Asymptotes verticales aux bornes ouvertes|Ex. 1 (1-12) + ex. 2"],
- b2:["M","exos","Géométrie S4 · droites paramétriques","x = a₁ + k·d₁, y = a₂ + k·d₂ : points, appartenance, intersections avec les axes|Droite parallèle par un point|Démonstration du milieu M"],
- b3:["M","exos","Analyse S12 · dérivées ln et √ + étude de x/(x²−4) — ex. 1-2","(ln u)' = u'/u ; (√u)' = u'/(2√u)|Étude complète : domaine, zéros, extremums, signe, variations, asymptotes, esquisse"],
- b4:["M","exos","Analyse S7 · optimisation — problèmes 6 à 10","Même méthode, un schéma à chaque fois"],
- b5:["G","fiche","Géo · fiche du cours en classe (rester à jour)",""],
- b6:["R","bilan","Léger : relis ton cahier d'erreurs maths",""]},
-"2026-11-29":{
- b1:["M","exos","Analyse S12 · études de ln(x²−1), x/√(x²−9) — ex. 3-6","Les plus proches de l'examen final|Ex. 6 : primitive + aire"],
- b2:["M","exos","Géométrie S5","Cours de la série + exos sans corrigé|Fiche des nouveaux concepts|Cahier d'erreurs"],
- b3:["M","exos","Analyse S13 · division euclidienne","P(x) = D(x)·Q(x) + R(x)|Racine connue → factoriser → 3 racines|Reste de P par (x − a) = P(a) → systèmes à paramètres (ex. 3-5)"],
- b4:["M","exos","Géométrie S6","Même protocole"],
- b5:["R","bilan","Bilan + point d'étape maths","Coche les séries faites dans l'onglet Matières"]},
-"2026-11-30":{
- matin:["M","flash","Formulaire en flashcards","Dérivées (produit, quotient, eˣ, ln, √), primitives, limites de eˣ, tangente, Δ, produit scalaire, aire"],
- s1:["M","exos","Analyse S14 · asymptote oblique","Division de P par D → f(x) = ax + b + R/D → asymptote y = ax + b|Ex. 1-4"],
- s2:["M","exos","Géométrie S7","Même protocole"],
- s3:["H","flash","Inde · révision hebdo","Fiches 1757-1857 en rappel actif"]},
-"2026-12-01":{
- matin:["M","flash","Méthode « étude de fonction » récitée à voix haute","Domaine → zéros → f' → variations → signe → limites / asymptotes → aire → tangente → graphe"],
- midi:["M","exos","Analyse S15 · optimisation (exos 4.40 à 4.53)","Lire la donnée → relations → contrainte → dérivée → conclusion"],
- s2:["M","exos","Géométrie S8 (1re moitié)","Cours + exos sans corrigé|Fiche des concepts de la série"],
- s3:["M","exos","Analyse S15 · exos 4.59-4.62, 4.85-4.88",""]},
-"2026-12-02":{
- matin:["M","flash","Formulaire en flashcards",""],
- midi:["M","exos","Géométrie S8 (fin) + concepts","Refais les exos types de la série|Fiche : définitions et formules de géométrie S1 → S8"],
- s2:["M","chrono","Mini-examen chrono 1h15","S6 ex. 3 + S12 ex. 4 + 2 exos de géométrie (S3, S8), sans notes|Correction immédiate"],
- s3:["M","exos","Cahier d'erreurs · refais à blanc les exos ratés",""]},
-"2026-12-03":{
- matin:["M","flash","Formulaire + méthodes",""],
- midi:["M","exos","Géométrie · un exo par série (S1 → S8)",""],
- s2:["M","exos","Analyse · un exo type par série (S1 → S15)","Priorité aux séries où tu as eu le plus d'erreurs"],
- s3:["R","bilan","Sac prêt + coucher tôt","Calculette, formulaire, règle"]},
-"2026-12-04":{exam:"Test écrit · Maths : toutes les séries d'analyse + géométrie S1-S8",
- matin:["M","flash","Relecture calme du formulaire et du cahier d'erreurs","Aucun nouvel exercice"],
- aller:["M","audio","Récite mentalement les méthodes",""],
- midi:["M","exos","Échauffement léger","1 dérivée, 1 tableau de signes, 1 produit scalaire"],
- s2:["H","lecture","Traite · p. 1–20 (démarrage)","Sommaire, introduction, chronologie"],
- s3:["R","bilan","Débrief du test de maths",""]},
-"2026-12-05":{
- b1:["H","lecture","Inde anglaise · p. 1–70 (rattrapage)","Les pages sautées du début du dossier (1757 →)|Fiche chronologique"],
- b2:["F","lecture","Germaine de Staël · lecture (1)","Contexte, biographie, enjeux"],
- b3:["A","oral","Dickinson · poèmes 1 et 2","Même protocole que Frost"],
- b5:["H","lecture","Traite · p. 21–60",""],
- b6:["G","fiche","Géo · chapitre 1 (depuis zéro)","Fiche + carte mentale"]},
-"2026-12-06":{
- b2:["H","lecture","Traite · p. 61–100",""],
- b3:["F","fiche","Staël · lecture (2) + fiche",""],
- b4:["A","oral","Dickinson · poèmes 3 et 4",""],
- b5:["R","bilan","Bilan",""]},
-"2026-12-07":{
- matin:["H","lecture","Inde moderne · p. 350–370",""],
- s1:["H","lecture","Inde moderne · p. 371–400",""],
- s2:["H","lecture","Traite · p. 101–130",""],
- s3:["A","fiche","Dickinson · synthèse des 4 poèmes + comparaison avec Frost",""]},
-"2026-12-08":{
- matin:["H","lecture","Inde moderne · p. 401–415",""],
- midi:["G","fiche","Géo · fiche du cours du jour",""],
- s2:["H","lecture","Inde moderne · p. 416–437","Pour le cours de demain"],
- s3:["F","flash","Staël · citations + fin de fiche",""]},
-"2026-12-09":{
- matin:["H","fiche","Inde · fiche p. 350–437 + massacre d'Amritsar (1919)","Relis-la avant l'exposé"],
- midi:["M","exos","Maths · série de la semaine (cours en classe)","Rester à jour + cahier d'erreurs"],
- s2:["H","lecture","Inde moderne · p. 438–465",""],
- s3:["G","fiche","Géo · chapitre 2",""]},
-"2026-12-10":{
- matin:["H","lecture","Inde moderne · p. 466–490","Pour le cours d'aujourd'hui"],
- midi:["A","fiche","Jane Eyre · fiche des chapitres écoutés","Intrigue, personnages, citations"],
- s2:["H","lecture","Traite · p. 131–170",""],
- s3:["A","lecture","Jane Eyre · finir (audio + passages clés)",""]},
-"2026-12-11":{
- matin:["F","flash","Flashcards des 3 œuvres",""],
- midi:["F","oral","Échauffement · 3 problématiques",""],
- s2:["F","fiche","Tableau Montaigne / Diderot / Staël","Rapport à l'ailleurs, à l'autre, à sa propre culture"],
- s3:["R","bilan","Bilan léger",""]},
+"2026-12-11":{matin:null,aller:null,midi:null,
+ retour:["A","audio","Jane Eyre · audiobook, ch. 1","Version anglaise, vitesse 1.25×|Télécharge-le avant de quitter l'école"],
+ s2:["M","exos","Analyse S1 · le Δ et les zéros — ex. 1","Vidéo Yvan Monka « Résoudre une équation du second degré » (15 min)|Fiche : Δ = b² − 4ac, les 3 cas, racines, forme factorisée a(x−x₁)(x−x₂)|Ex. 1 A–L sans corrigé, puis vérifie avec les réponses Z"],
+ s3:["R","bilan","Lancement : tout préparer pour demain","Rassemble les dossiers (Inde anglaise, Inde moderne, Traite, Toussaint), les 3 œuvres de français, les poèmes, les séries de maths|Installe Anki (flashcards) sur Mac et iPhone|Télécharge les audiobooks Jane Eyre et The Handmaid's Tale|Onglet Bibliothèque : repère les livres « Indispensable » à emprunter (BCU Lausanne) ou acheter"]},
 "2026-12-12":{
- b1:["H","lecture","Traite · p. 171–230",""],
- b2:["M","exos","Maths · série de la semaine + cahier d'erreurs",""],
- b3:["F","chrono","Dissertation français chrono · 1re partie","Brouillon + intro + I"],
- b5:["F","chrono","Dissertation français chrono · fin","II, III, conclusion, relecture"],
- b6:["G","oral","Oral géo enregistré (chap. 1-2)",""]},
+ b1:["M","exos","Analyse S1 (signes, inéquations) + S2 ex. 1 (transformations)","S1 ex. 2 : tableaux de signes + inéquations (crochets ouverts / fermés)|S2 ex. 1 : −g, g(−x), |g|, 2−f, f+g, f·g"],
+ b2:["H","lecture","« L'Inde anglaise » · p. 1–45","Survol du sommaire en 5 min|Lecture active : dates, acteurs, chiffres|Chronologie à partir de 1600 (Compagnie des Indes)"],
+ b3:["F","lecture","Montaigne · « Des Cannibales » en entier + fiche","Texte en français modernisé|Fiche : thèse (relativisme), argumentation, ironie de la chute (« mais quoi, ils ne portent point de hauts-de-chausses »)|10 citations classées · raconte l'essai 3 min à voix haute"],
+ b5:["H","lecture","« L'Inde anglaise » · p. 46–90","Plassey (1757), Buxar (1764), diwani du Bengale (1765)"],
+ b6:["A","oral","Frost · poème 1","Lis-le 3 fois à voix haute|Sens littéral en 3 phrases, 3 procédés, 3 citations|Analyse orale enregistrée (3 min)"]},
 "2026-12-13":{
- b2:["H","fiche","Traite · p. 231–300 + fiche synthèse 2 pages",""],
- b3:["A","chrono","Essay Jane Eyre chrono · 1re partie","Brouillon + intro + I"],
- b4:["A","chrono","Essay Jane Eyre chrono · fin",""],
- b5:["R","bilan","Bilan",""]},
+ b2:["M","exos","Analyse S2 (fin) + S3","S2 ex. 2-5 : fonctions par points, intersections|S3 : graphes, intersections, paramètre → condition sur Δ"],
+ b3:["F","lecture","Diderot · Supplément au Voyage de Bougainville · ch. I à III","Personnages : A et B, Orou, l'aumônier, le vieillard|Le discours du vieillard (ch. II) : à ficher en détail"],
+ b4:["H","lecture","« L'Inde anglaise » · p. 91 → fin","Lecture rapide + fiche de chaque partie"],
+ b5:["A","oral","Frost · poème 2 + bilan de la semaine",""]},
 "2026-12-14":{
- matin:["H","lecture","Inde moderne · p. 491–510",""],
- s1:["H","lecture","Inde moderne · p. 511–530",""],
- s2:["H","lecture","Toussaint · p. 1–30","Sommaire, introduction, chronologie"],
- s3:["A","lecture","The Handmaid's Tale · début","Audio aussi dans les trajets dès aujourd'hui"]},
+ matin:["H","fiche","Inde anglaise · fiche synthèse 1757-1857","2 pages : Plassey, Compagnie, réformes, annexions, 1857"],
+ s1:["M","exos","Analyse S4 · définitions, pentes, dérivées","Les 5 définitions par cœur|Ex. 2 : pentes lues sur les graphes|Ex. 3 : dérivées A–I"],
+ s2:["H","lecture","« Histoire de l'Inde moderne » · p. 491–520","Pour le cours de mercredi (p. 491–551)"],
+ s3:["A","oral","Frost · poème 3",""]},
 "2026-12-15":{
- matin:["H","lecture","Inde moderne · p. 531–551","Pour le cours de demain"],
- midi:["G","fiche","Géo · fiche du cours du jour",""],
- s2:["H","lecture","Toussaint · p. 31–60",""],
- s3:["G","fiche","Géo · chapitre 3",""]},
+ matin:["H","lecture","Inde moderne · p. 521–540",""],
+ midi:["G","fiche","Géo · inventaire du programme + chapitre 1","Liste tous les thèmes vus en classe (envoie-les à Claude pour les références)|Fiche du chapitre 1"],
+ s2:["M","exos","Analyse S5 · dérivées produit / quotient, tangentes, variations","(uv)' = u'v + uv' ; (u/v)' = (u'v − uv')/v²|Tangente y = f'(a)(x−a) + f(a)|Tableaux de variation"],
+ s3:["H","lecture","Inde moderne · p. 541–551 + fiche 491–551",""]},
 "2026-12-16":{
- matin:["H","fiche","Inde · fiche p. 491–551 + Marche du sel (1930)","Avant l'exposé en classe"],
- midi:["M","exos","Maths · série de la semaine",""],
- s2:["H","lecture","Toussaint · p. 61–95",""],
- s3:["A","lecture","The Handmaid's Tale",""]},
+ matin:["H","flash","Marche du sel (1930) + fiche p. 491–551","Relis-la avant l'exposé en classe"],
+ midi:["F","lecture","Diderot · ch. IV et V",""],
+ s2:["M","exos","Primitives et aires, puis Analyse S6 (1re moitié)","Vidéo « primitive et aire » : primitive de xⁿ, aire = F(b) − F(a)|S6 ex. 1-2"],
+ s3:["A","oral","Frost · poème 4",""]},
 "2026-12-17":{
- matin:["H","lecture","Toussaint · p. 96–115",""],
- midi:["A","lecture","The Handmaid's Tale",""],
- s2:["H","lecture","Toussaint · p. 116–150",""],
- s3:["A","lecture","The Handmaid's Tale",""]},
+ matin:["F","fiche","Fiche Diderot + tableau Montaigne / Diderot","Nature / civilisation, regard sur l'autre, critique de l'Europe, forme (essai / dialogue)"],
+ midi:["M","chrono","Analyse S6 (fin) au chrono","Ex. 3-5 · temps proportionnel aux points"],
+ s2:["M","exos","Analyse S8 · exponentielle — ex. 1-2","(eˣ)' = eˣ, (e^u)' = u'·e^u|Étude de x·eˣ : zéros, tangente horizontale, inflexion"],
+ s3:["A","oral","Frost · poème 5",""]},
 "2026-12-18":{
- matin:["F","flash","Flashcards",""],
- midi:["F","oral","Échauffement",""],
- s2:["F","fiche","Fiches finales des 3 œuvres","1 page chacune"],
- s3:["R","bilan","Bilan de la semaine",""]},
+ matin:["F","fiche","Méthode de la dissertation","Onglet Méthodes → fiche d'une page|5 problématiques possibles sur « Ici et l'ailleurs »"],
+ midi:["A","oral","Frost · poème 6",""],
+ s2:["M","exos","Analyse S8 ex. 3 + S9 ex. 1","Primitive, aire, tangente|Limites de eˣ, asymptote horizontale"],
+ s3:["A","oral","Frost · poème 7",""]},
 "2026-12-19":{
- b1:["H","lecture","Toussaint · p. 151–195",""],
- b2:["M","exos","Maths · reprise analyse S12-S15 + géométrie S5-S8",""],
- b3:["H","redac","Traite · plan détaillé en 2 parties + intro","Problématique type, chrono 1h10"],
- b5:["A","lecture","The Handmaid's Tale",""],
- b6:["G","fiche","Géo · chapitre 4 + synthèse",""]},
+ b1:["M","exos","Analyse S9 (fin) + S10","Étude de 1 + 2x·eˣ, aire entre deux courbes|Équations avec eˣ et ln, tangentes à ln, modèle de refroidissement"],
+ b2:["H","lecture","Inde moderne · p. 225–290 (rattrapage)","1818 → 1857"],
+ b3:["F","redac","Dissertation n°1 · plan détaillé + intro rédigée","Sujet type « Ici et l'ailleurs » sur Montaigne + Diderot|3 parties × 2-3 arguments, chacun avec un exemple précis et une citation"],
+ b5:["H","lecture","Inde moderne · p. 291–349","Révolte des cipayes (1857) : causes, déroulement, répression, conséquences (1858)"],
+ b6:["A","fiche","Frost · tableau des 7 poèmes","Poèmes × thèmes × citations × procédés"]},
 "2026-12-20":{
- b2:["H","lecture","Inde moderne · p. 552–580",""],
- b3:["F","chrono","Dissertation français chrono · 1re partie","Sujet nouveau, 3 œuvres"],
- b4:["F","chrono","Dissertation français chrono · fin",""],
- b5:["R","bilan","Bilan",""]},
+ b2:["M","exos","Analyse S7 · optimisation — problèmes 1 à 5","Inconnues → contrainte → fonction d'une variable → f' = 0 → tableau → phrase de conclusion"],
+ b3:["A","chrono","Essay Frost chrono 2h","Thesis statement, PEAL, conclusion|Glisse une référence Mozart (onglet Bibliothèque)"],
+ b4:["H","lecture","Inde moderne · p. 350–420","1858 → 1919 : le Raj, le Congrès (1885), Amritsar"],
+ b5:["R","bilan","Bilan de la semaine",""]},
 "2026-12-21":{
- matin:["H","lecture","Inde moderne · p. 581 → fin","Pour le cours du 23/12"],
- s1:["H","lecture","Toussaint · p. 196–240",""],
- s2:["M","exos","Maths · cahier d'erreurs (analyse + géométrie)",""],
- s3:["A","lecture","The Handmaid's Tale",""]},
+ matin:["H","lecture","Inde moderne · p. 421–445",""],
+ s1:["M","exos","Analyse S11 · domaines de définition","ln u : u > 0 ; 1/u : u ≠ 0 ; √u : u ≥ 0|Asymptotes verticales"],
+ s2:["H","lecture","Inde moderne · p. 552–580","Pour le cours de mercredi (p. 552–fin)"],
+ s3:["A","oral","Dickinson · poème 1","Même protocole que Frost"]},
 "2026-12-22":{
- matin:["H","fiche","Inde · fiche p. 552–fin",""],
- midi:["G","fiche","Géo · fiche du cours du jour",""],
- s2:["H","lecture","Toussaint · p. 241–300",""],
- s3:["A","lecture","The Handmaid's Tale · finir",""]},
+ matin:["H","lecture","Inde moderne · p. 581 → fin","Seconde Guerre mondiale, Quit India, partition, indépendance"],
+ midi:["G","fiche","Géo · chapitre 2",""],
+ s2:["M","exos","Géométrie S1 (vecteurs) + S2 ex. 1 (aires)","Norme, colinéarité, combinaisons linéaires|Aire du parallélogramme = |a₁b₂ − a₂b₁|"],
+ s3:["A","oral","Dickinson · poème 2",""]},
 "2026-12-23":{
- matin:["H","flash","Assassinat de Gandhi (30.1.1948)","Relis ta fiche avant l'exposé"],
- midi:["M","flash","Formulaire",""],
- s2:["H","fiche","Toussaint · fiche synthèse 2 pages",""],
- s3:["R","bilan","Fin des cours · bilan",""]},
+ matin:["H","flash","Assassinat de Gandhi (30.1.1948) + fiche p. 552–fin","Avant l'exposé en classe"],
+ midi:["F","lecture","Germaine de Staël · contexte","Coppet, l'exil, Napoléon, l'œuvre au programme"],
+ s2:["M","exos","Géométrie S2 (fin) · produit scalaire, angle","⟨a,b⟩ = a₁b₁ + a₂b₂ ; cos θ = ⟨a,b⟩ / (‖a‖·‖b‖)"],
+ s3:["A","oral","Dickinson · poèmes 3 et 4 (version courte)",""]},
 "2026-12-24":{custom:[
- ["08h00–10h00","M","exos","Série de Noël · partie 1 : étude de fonctions (1.2 et 1.3)","Relis le récapitulatif de méthode 1.1 avant"],
- ["10h15–12h15","A","fiche","The Handmaid's Tale · fiche","Thèmes, personnages, structure, 15 citations"],
- ["13h30–15h00","H","fiche","Inde · synthèse globale 1757-1947 (partie 1)",""],
+ ["08h00–10h00","M","exos","Analyse S12 · dérivées ln et √ + étude de x/(x²−4)","(ln u)' = u'/u ; (√u)' = u'/(2√u)|Étude complète : domaine, zéros, extremums, signe, variations, asymptotes, esquisse"],
+ ["10h15–12h15","H","lecture","Inde moderne · p. 446–490 + synthèse Inde 1757-1947 (partie 1)",""],
+ ["13h30–15h00","A","fiche","Jane Eyre · fiche ch. 1-10","Intrigue, personnages, 5 citations"],
  ["dès 15h00","R","bilan","Libre · Noël",""]]},
-"2026-12-25":{custom:[["Journée","R","bilan","Repos complet","C'est ce qui rend possibles les 9 jours suivants"]]},
-"2026-12-26":{custom:mock("M","Examen blanc maths n°1 (4h)","Série 6 refaite en conditions (46 pts) + 1 étude complète type S12 + exos de géométrie S1-S4",["H","fiche","Inde · synthèse globale (partie 2)",""],["A","oral","Oral anglais 15 + 15","Poème tiré au hasard"])},
-"2026-12-27":{custom:mock("F","Examen blanc français n°1 (4h)","Dissertation sur les 3 œuvres",["M","exos","Série de Noël · partie 2 : étude d'un graphe","Retrouver le polynôme par un système"],["G","oral","Oral géo 15 + 15",""])},
-"2026-12-28":{custom:mock("H","Examen blanc histoire n°1 (4h)","Dissertation en 2 parties (Traite, Toussaint ou Inde)",["M","exos","Série de Noël · parties 3 et 4 : optimisation, médianes",""],["A","flash","Citations des 4 œuvres",""])},
-"2026-12-29":{custom:mock("G","Examen blanc géographie (4h) + oral","Écrit 4h puis oral 15 + 15 enregistré",["M","exos","Série de Noël · partie 5 : cercles","Équation du cercle, centre et rayon (complétion du carré)"],["A","lecture","Relecture des passages clés de Jane Eyre / The Handmaid's Tale",""])},
-"2026-12-30":{custom:mock("A","Examen blanc anglais (4h) + oral","Essay poème + roman, puis oral 15 + 15",["M","exos","Série de Noël · 1.4 (exercice difficile) + cahier d'erreurs",""],["H","flash","Flashcards des 3 dossiers",""])},
+"2026-12-25":{custom:[["Journée","R","bilan","Repos complet","C'est ce qui rend possibles les jours suivants"]]},
+"2026-12-26":{
+ v1:["M","exos","Analyse S12 · études de ln(x²−1), x/√(x²−9) — ex. 3-6","Le type d'exercice le plus proche de l'examen"],
+ v2:["H","lecture","Traite · p. 1–60","Sommaire, introduction, chronologie"],
+ v3:["F","lecture","Staël · lecture des chapitres clés",""],
+ v4:["A","lecture","Jane Eyre · ch. 11-27 (audio + passages clés)","Thornfield, Rochester, Bertha"],
+ v5:["G","fiche","Géo · chapitre 3",""]},
+"2026-12-27":{
+ v1:["M","exos","Analyse S13 · division euclidienne","P = D·Q + R ; reste de P par (x − a) = P(a) ; paramètres"],
+ v2:["H","lecture","Traite · p. 61–130",""],
+ v3:["F","fiche","Staël · fiche + tableau des 3 œuvres","Rapport à l'ailleurs, à l'autre, à sa propre culture"],
+ v4:["A","fiche","Jane Eyre · ch. 28-38 + fiche complète","Thèmes : indépendance, classe, religion, amour, colonies|15 citations"],
+ v5:["F","lecture","Références Mozart : Todorov + Lévi-Strauss (lecture ciblée)","Onglet Bibliothèque → Français"]},
+"2026-12-28":{
+ v1:["M","exos","Analyse S14 (asymptote oblique) + S7 problèmes 6 à 10",""],
+ v2:["H","lecture","Traite · p. 131–210",""],
+ v3:["A","lecture","The Handmaid's Tale · parties I à V",""],
+ v4:["H","fiche","Traite · p. 211–300 + fiche synthèse 2 pages",""],
+ v5:["G","fiche","Géo · chapitre 4",""]},
+"2026-12-29":{custom:[
+ ["08h00–10h30","H","exam","Examen blanc maison · Histoire n°1 (2h30)","Dissertation en 2 parties sur l'Inde (conquête → indépendance)|Conditions réelles, sans notes"],
+ ["10h45–12h15","H","exos","Correction + cahier d'erreurs",""],
+ ["13h30–15h30","M","exos","Analyse S15 · optimisation + géométrie S3",""],
+ ["15h45–17h15","S","sport","Sport",""],
+ ["17h30–19h00","H","lecture","Toussaint · p. 1–50",""],
+ ["20h00–21h30","A","lecture","The Handmaid's Tale · parties VI à X",""]]},
+"2026-12-30":{custom:[
+ ["08h00–12h00","F","exam","Examen blanc maison · Français n°1 (4h)","Dissertation « Ici et l'ailleurs » sur les 3 œuvres|Conditions réelles"],
+ ["13h30–15h00","F","exos","Correction détaillée",""],
+ ["15h15–16h45","S","sport","Sport",""],
+ ["17h00–18h30","H","lecture","Toussaint · p. 51–120",""],
+ ["20h00–21h30","A","lecture","The Handmaid's Tale · parties XI à XV + Historical Notes",""]]},
 "2026-12-31":{custom:[
- ["08h00–12h00","M","exam","Examen blanc maths n°2 (4h)","Étude complète (ln ou exp) + optimisation + division euclidienne + géométrie (droites, produit scalaire)"],
- ["13h30–15h00","M","exos","Correction",""],
+ ["08h00–12h00","M","exam","Examen blanc maison · Maths n°1 (4h)","S6 refaite + une étude complète type S12 + optimisation + géométrie S1-S3"],
+ ["13h30–15h00","M","exos","Correction + cahier d'erreurs",""],
  ["15h15–16h45","S","sport","Sport",""],
  ["dès 17h00","R","bilan","Soirée libre · Nouvel An",""]]},
 "2027-01-01":{custom:[
  ["Matin","R","bilan","Repos",""],
- ["15h00–16h30","H","flash","Flashcards des 3 dossiers d'histoire",""],
- ["16h45–18h00","A","oral","Citations + 1 oral",""]]},
-"2027-01-02":{custom:mock("H","Examen blanc histoire n°2 (4h)","Nouveau sujet",["F","redac","3 plans-types sur des sujets nouveaux",""],["G","oral","Oral géo ×1 + oral anglais ×1",""])},
+ ["15h00–16h30","H","lecture","Toussaint · p. 121–170",""],
+ ["16h45–18h00","A","fiche","The Handmaid's Tale · fiche","Thèmes, structure, narration, 15 citations"]]},
+"2027-01-02":{custom:[
+ ["08h00–12h00","A","exam","Examen blanc maison · Anglais écrit n°1 (4h)","Essay sur un poème + essay sur un roman"],
+ ["13h30–14h30","A","exos","Correction",""],
+ ["14h30–15h30","A","oral","Oral anglais 15 + 15 enregistré","Sujet tiré au hasard"],
+ ["15h45–17h15","S","sport","Sport",""],
+ ["17h30–19h00","H","lecture","Toussaint · p. 171–240",""],
+ ["20h00–21h30","G","fiche","Géo · synthèse + 5 sujets d'oral probables",""]]},
 "2027-01-03":{custom:[
- ["09h30–11h00","M","exos","Formulaire + ex. 2 et 3 de l'examen 0 à blanc",""],
- ["11h15–12h30","M","exos","Un exercice par série (S1 → S15) + géométrie S1-S5",""],
- ["14h00–15h30","F","flash","Plans-types + citations",""],
- ["15h45–17h15","S","sport","Sport léger",""],
- ["17h30–18h30","R","bilan","Sac prêt","Convocation, calculette, formulaire, stylos"],
+ ["08h00–10h30","H","exam","Examen blanc maison · Histoire n°2 (2h30)","Dissertation en 2 parties sur la Traite ou Toussaint"],
+ ["10h45–12h00","H","exos","Correction",""],
+ ["13h30–15h30","H","fiche","Toussaint · p. 241–300 + fiche synthèse 2 pages",""],
+ ["15h45–17h15","S","sport","Sport",""],
+ ["17h30–19h00","G","oral","Oral géo blanc : 20 min de prépa + 15 min enregistré","Le format exact du 12 janvier"],
+ ["20h00–21h00","M","exos","Géométrie S4 · droites paramétriques",""]]},
+"2027-01-04":{
+ matin:["H","flash","Flashcards Traite",""],
+ aller:["H","audio","Tes enregistrements d'histoire",""],
+ s1:["M","exos","Géométrie S5 et S6 (celles de la classe)",""],
+ s2:["F","chrono","Dissertation : plan détaillé + intro en 1h15","Sujet nouveau"],
+ s3:["A","oral","Oral anglais 15 + 15",""]},
+"2027-01-05":{
+ matin:["H","flash","Chronologie de l'Inde 1600 → 1948",""],
+ midi:["G","fiche","Géo · fiche du cours du jour",""],
+ s2:["M","exos","Série de Noël · partie 1 (étude de fonctions)",""],
+ s3:["A","flash","Citations Jane Eyre + The Handmaid's Tale",""]},
+"2027-01-06":{
+ matin:["F","flash","Citations des 3 œuvres + références Mozart",""],
+ midi:["M","flash","Formulaire",""],
+ s2:["H","redac","3 plans-types en 2 parties : Toussaint, Traite, Inde",""],
+ s3:["A","flash","Frost + Dickinson : réactiver les citations",""]},
+"2027-01-07":{
+ matin:["H","flash","Flashcards Toussaint",""],
+ midi:["A","oral","Oral anglais express (10 min)",""],
+ s2:["M","exos","Géométrie S7 et S8 (celles de la classe)",""],
+ s3:["G","oral","Oral géo 20 + 15 enregistré",""]},
+"2027-01-08":{
+ matin:["F","flash","Plans-types de français",""],
+ midi:["F","flash","Relis tes références Mozart de français",""],
+ s2:["H","redac","Plans-types : 1857, Gandhi, partition",""],
+ s3:["R","bilan","Bilan + programme du week-end",""]},
+"2027-01-09":{custom:[
+ ["08h00–12h00","F","exam","Examen blanc maison · Français n°2 (4h)","Mêmes horaires que lundi : ton corps s'habitue"],
+ ["13h30–15h30","M","chrono","Maths chrono : S6 ex. 3 + S12 ex. 4 + un exercice de géométrie",""],
+ ["15h45–17h15","S","sport","Sport",""],
+ ["17h30–19h00","G","oral","Oral géo ×2 (20 + 15)",""],
+ ["20h00–21h00","A","oral","Oral anglais ×1",""]]},
+"2027-01-10":{custom:[
+ ["09h30–11h00","F","flash","Fiches + citations + références Mozart","Rien de nouveau"],
+ ["11h15–12h30","H","flash","Chronologies Inde, Traite, Toussaint",""],
+ ["14h00–15h30","M","flash","Formulaire + cahier d'erreurs",""],
+ ["15h45–16h45","S","sport","Sport léger",""],
+ ["17h00–17h30","R","bilan","Sac prêt","Stylos, montre, carte d'étudiant"],
  ["22h00","R","bilan","Coucher",""]]},
-"2027-01-04":{custom:examDay("M","Examen blanc · Mathématiques (4h)",["F","flash","Fiches + citations, rien de nouveau",""])},
-"2027-01-05":{custom:examDay("F","Examen blanc · Français (4h)",["H","flash","Fiches chronologiques des 3 dossiers",""])},
-"2027-01-06":{custom:examDay("H","Examen blanc · Histoire (4h)",["G","flash","Fiches + 1 oral à voix haute",""])},
-"2027-01-07":{custom:examDay("G","Examen blanc · Géographie (4h) + oral",["A","flash","Citations + 1 oral à voix haute",""])},
-"2027-01-08":{custom:[
- ["Matin","A","exam","Examen blanc · Anglais écrit (4h)",""],
- ["Après-midi","A","exam","Oral d'anglais (15 + 15)",""],
- ["Soir","R","bilan","Terminé · soirée off méritée",""]]}
+"2027-01-11":{custom:[
+ ["08h30–12h30","F","exam","EXAMEN BLANC · Français écrit (4h)","20 min d'analyse du sujet, 40 min de plan, 2h40 de rédaction, 20 min de relecture"],
+ ["14h00–15h30","H","flash","Fiches Traite + Toussaint",""],
+ ["15h45–16h45","G","oral","Répétition oral géo",""],
+ ["19h30–21h00","H","flash","Fiches Inde + plans-types",""],
+ ["22h30","R","bilan","Coucher",""]]},
+"2027-01-12":{custom:[
+ ["09h00–11h30","H","exam","EXAMEN BLANC · Histoire écrit (2h30)","Problématique, 2 parties, dates et chiffres précis"],
+ ["13h50","G","exam","ORAL · Géographie : entrée 13h50, passage 14h10","Arrive à 13h40. Aucun changement de passage toléré."],
+ ["17h00–18h30","M","flash","Formulaire + cahier d'erreurs",""],
+ ["19h30–20h30","A","oral","Préparation de l'oral d'anglais de demain",""],
+ ["22h30","R","bilan","Coucher",""]]},
+"2027-01-13":{custom:[
+ ["08h30–12h30","M","exam","EXAMEN BLANC · Maths écrit (4h)","Commence par l'exercice le plus sûr|Vérifie chaque dérivée et chaque primitive"],
+ ["15h15","A","exam","ORAL · Anglais : entrée 15h15, passage 15h30","Arrive à 15h05. Aucun changement de passage toléré."],
+ ["18h00–19h00","S","sport","Sport léger",""],
+ ["19h30–21h00","A","flash","Anglais écrit : citations + plans",""],
+ ["22h30","R","bilan","Coucher",""]]},
+"2027-01-14":{custom:[
+ ["08h30–12h30","A","exam","EXAMEN BLANC · Anglais écrit (4h)",""],
+ ["Après-midi","R","bilan","Terminé · soirée off méritée",""]]}
 };
 function mock(s,title,detail,a,b){return [["08h00–12h00",s,"exam",title,detail+"|Conditions réelles, sans notes"],["13h30–15h00",s,"exos","Correction détaillée","Cahier d'erreurs : ce que tu ferais différemment"],["15h15–16h45","S","sport","Sport",""],["17h00–18h30",...a],["20h00–21h30",...b]];}
 function examDay(s,title,ev){return [["Selon convocation",s,"exam",title,"Lis tout le sujet d'abord|Garde 20 min de relecture"],["19h30–21h00",...ev],["22h30","R","bilan","Coucher",""]];}
 
 /* Lectures suivies (objectif interpolé entre jalons) */
 const READS=[
- {id:"inde1b",s:"H",name:"« L'Inde anglaise » · p. 70 → fin (cours)",unit:"p.",start:69,end:150,editEnd:true,ms:[["2026-11-16",69],["2026-11-17",95],["2026-11-18",140],["2026-11-19","end"]],note:"Calendrier PrEP : p. 70-117 (18/11), 117-fin (19/11). Les p. 1-70 sont rattrapées le 5/12."},
- {id:"inde1a",s:"H",name:"« L'Inde anglaise » · p. 1-70 (rattrapage)",unit:"p.",start:0,end:70,ms:[["2026-12-04",0],["2026-12-05",70]]},
- {id:"inde2",s:"H",name:"« Histoire de l'Inde moderne »",unit:"p.",start:224,end:610,editEnd:true,ms:[["2026-11-20",224],["2026-11-21",260],["2026-11-22",294],["2026-11-23",315],["2026-11-25",349],["2026-12-06",349],["2026-12-07",400],["2026-12-08",437],["2026-12-09",465],["2026-12-10",490],["2026-12-14",530],["2026-12-15",551],["2026-12-20",580],["2026-12-21","end"]],note:"Cours : 225-294 (25/11), 295-349 (26/11), 350-437 (9/12), 438-490 (10/12), 491-551 (16/12), 552-fin (23/12)"},
- {id:"traite",s:"H",name:"Dossier Traite / esclavage",unit:"p.",start:0,end:300,editEnd:true,ms:[["2026-12-03",0],["2026-12-04",20],["2026-12-05",60],["2026-12-06",100],["2026-12-07",130],["2026-12-10",170],["2026-12-12",230],["2026-12-13",300]]},
- {id:"tous",s:"H",name:"Dossier Toussaint Louverture",unit:"p.",start:0,end:300,editEnd:true,ms:[["2026-12-13",0],["2026-12-14",30],["2026-12-15",60],["2026-12-16",95],["2026-12-17",150],["2026-12-19",195],["2026-12-21",240],["2026-12-22",300]]},
- {id:"je",s:"A",name:"Jane Eyre",unit:"ch.",start:0,end:38,ms:[["2026-11-20",0],["2026-12-10",38]]},
- {id:"ht",s:"A",name:"The Handmaid's Tale",unit:"parties",start:0,end:15,ms:[["2026-12-13",0],["2026-12-22",15]]},
- {id:"mont",s:"F",name:"Montaigne · « Des Cannibales »",unit:"%",start:0,end:100,ms:[["2026-11-17",0],["2026-11-18",100]]},
- {id:"did",s:"F",name:"Diderot · Supplément au Voyage de Bougainville",unit:"%",start:0,end:100,ms:[["2026-11-18",0],["2026-11-19",100]]},
- {id:"stael",s:"F",name:"Germaine de Staël · œuvre au programme",unit:"%",start:0,end:100,ms:[["2026-12-04",0],["2026-12-05",50],["2026-12-08",100]]}
+ {id:"inde1",s:"H",name:"« L'Inde anglaise » (dossier complet)",unit:"p.",start:0,end:150,editEnd:true,ms:[["2026-12-11",0],["2026-12-12",90],["2026-12-13","end"]],note:"Saisis la dernière page réelle du dossier : les objectifs se recalculent."},
+ {id:"inde2c",s:"H",name:"« Histoire de l'Inde moderne » · p. 491-551 (cours du 16/12)",unit:"p.",start:490,end:551,ms:[["2026-12-13",490],["2026-12-14",520],["2026-12-15",551]]},
+ {id:"inde2d",s:"H",name:"« Histoire de l'Inde moderne » · p. 552 → fin (cours du 23/12)",unit:"p.",start:551,end:610,editEnd:true,ms:[["2026-12-20",551],["2026-12-21",580],["2026-12-22","end"]]},
+ {id:"inde2r",s:"H",name:"« Histoire de l'Inde moderne » · p. 225-490 (rattrapage)",unit:"p.",start:224,end:490,ms:[["2026-12-18",224],["2026-12-19",349],["2026-12-20",420],["2026-12-21",445],["2026-12-24",490]]},
+ {id:"traite",s:"H",name:"Dossier Traite atlantique",unit:"p.",start:0,end:300,editEnd:true,ms:[["2026-12-25",0],["2026-12-26",60],["2026-12-27",130],["2026-12-28",300]]},
+ {id:"tous",s:"H",name:"Dossier Toussaint Louverture",unit:"p.",start:0,end:300,editEnd:true,ms:[["2026-12-28",0],["2026-12-29",50],["2026-12-30",120],["2027-01-01",170],["2027-01-02",240],["2027-01-03",300]]},
+ {id:"je",s:"A",name:"Jane Eyre",unit:"ch.",start:0,end:38,ms:[["2026-12-10",0],["2026-12-24",10],["2026-12-26",27],["2026-12-27",38]]},
+ {id:"ht",s:"A",name:"The Handmaid's Tale",unit:"parties",start:0,end:15,ms:[["2026-12-27",0],["2026-12-28",5],["2026-12-29",10],["2026-12-30",15]]},
+ {id:"mont",s:"F",name:"Montaigne · « Des Cannibales »",unit:"%",start:0,end:100,ms:[["2026-12-11",0],["2026-12-12",100]]},
+ {id:"did",s:"F",name:"Diderot · Supplément au Voyage de Bougainville",unit:"%",start:0,end:100,ms:[["2026-12-12",0],["2026-12-13",60],["2026-12-16",100]]},
+ {id:"stael",s:"F",name:"Germaine de Staël · œuvre au programme",unit:"%",start:0,end:100,ms:[["2026-12-22",0],["2026-12-26",70],["2026-12-27",100]]}
 ];
 
 /* Checklists par matière */
 const R10=(p)=>Array.from({length:10},(_,i)=>p+(i+1));
 const ITEMS={
- M:[["Analyse · test du 4/12",["S1 · zéros, Δ, signes, inéquations (20/11)","S2 · transformations, fonctions par points (21/11)","S3 · graphes, intersections, paramètres (21/11)","S4 · définitions, pentes, dérivées (21/11)","S5 · dérivées, tangentes, variations (22/11)","S6 · série type examen + aires (22/11)","S7 · optimisation (23 et 28/11)","S8 · exponentielle (24/11)","S9 · limites, asymptotes (25-26/11)","S10 · équations exp / ln (27/11)","S11 · domaines de définition (28/11)","S12 · études complètes ln et √ (28-29/11)","S13 · division euclidienne (29/11)","S14 · asymptote oblique (30/11)","S15 · optimisation (1/12)","Série de Noël (vacances)"]],["Géométrie · test du 4/12",["S1 · vecteurs, norme, colinéarité (17/11) → à rendre jeu. 19/11","S2 · aires, produit scalaire, angle (17-18/11) → à rendre jeu. 19/11","S3 · points, aires, triangles (23 et 25/11)","S4 · droites paramétriques (28/11)","S5 (29/11)","S6 (29/11)","S7 (30/11)","S8 + fiche de concepts S1-S8 (1-2/12)"]],["Contrôles",["Analyse S6 au chrono (22/11)","Mini-examen chrono (2/12)","Test de maths (4/12)","Examen blanc maths n°1 (26/12)","Examen blanc maths n°2 (31/12)","Cahier d'erreurs à jour"]]],
- F:[["Œuvres",["Montaigne lu (15-16/11)","Montaigne · fiche + 10 citations","Diderot lu (17-18/11)","Diderot · fiche + citations","Staël lue","Staël · fiche + citations","Tableau croisé des 3 œuvres"]],["Dissertations",["Examen « Ici et l'ailleurs » (20/11)","Dissertation chrono (6/12)","Dissertation chrono (20/12)","Examen blanc n°1 (27/12)","3 plans-types (2/01)"]]],
- H:[["Inde 1757-1947",["L'Inde anglaise · p. 1-70","L'Inde anglaise · p. 70-117","L'Inde anglaise · p. 117-fin","Inde moderne · p. 225-294","Inde moderne · p. 295-349","Inde moderne · p. 350-437","Inde moderne · p. 438-490","Inde moderne · p. 491-551","Inde moderne · p. 552-fin","Synthèse globale 1757-1947"]],["Traite (300 p)",["p. 1-100","p. 101-200","p. 201-300","Fiche synthèse"]],["Toussaint (300 p)",["p. 1-100","p. 101-200","p. 201-300","Fiche synthèse"]],["Dissertations",["Plan Traite (29/11)","Plan + intro Traite (11/12)","Examen blanc n°1 (28/12)","Examen blanc n°2 (2/01)"]]],
- G:[["Rattrapage",["Chapitre 1","Chapitre 2","Chapitre 3","Chapitre 4","Chapitre 5","Cours restants à jour","Synthèse globale"]],["Oraux 15 + 15",["Oral n°1 (26/11)","Oral n°2 (2/12)","Oral n°3 (12/12)","Oral n°4 (15/12)","Oral n°5 (27/12)"]],["Écrit",["Examen blanc géo (29/12)"]]],
- A:[["Robert Frost",["Poème 1","Poème 2","Poème 3","Poème 4","Poème 5","Poème 6","Poème 7","Tableau des 7 poèmes","7 plans détaillés","Dissertation Frost (27/11)"]],["Emily Dickinson",["Poème 1","Poème 2","Poème 3","Poème 4","Synthèse + comparaison avec Frost"]],["Romans",["Jane Eyre · ch. 1-19","Jane Eyre · ch. 20-38","Fiche Jane Eyre","Essay Jane Eyre (13/12)","The Handmaid's Tale · parties I-VIII","The Handmaid's Tale · parties IX-XV + Historical Notes","Fiche The Handmaid's Tale"]],["Blancs",["Examen blanc écrit (30/12)","Oral blanc (30/12)"]]]
+ M:[["Analyse",["S1 · zéros, Δ, signes, inéquations (11-12/12)","S2 · transformations, fonctions par points (12-13/12)","S3 · graphes, intersections, paramètres (13/12)","S4 · définitions, pentes, dérivées (14/12)","S5 · dérivées, tangentes, variations (15/12)","S6 · série type examen + aires (16-17/12)","S7 · optimisation (20 et 28/12)","S8 · exponentielle (17-18/12)","S9 · limites, asymptotes (18-19/12)","S10 · équations exp / ln (19/12)","S11 · domaines de définition (21/12)","S12 · études complètes ln et √ (24 et 26/12)","S13 · division euclidienne (27/12)","S14 · asymptote oblique (28/12)","S15 · optimisation (29/12)","Série de Noël, partie 1 (5/01)"]],["Géométrie",["S1 · vecteurs (22/12)","S2 · aires, produit scalaire (22-23/12)","S3 · points, triangles (29/12)","S4 · droites paramétriques (3/01)","S5 et S6 de la classe (4/01)","S7 et S8 de la classe (7/01)"]],["Contrôles",["Examen blanc maison n°1 (31/12)","Maths chrono (9/01)","Cahier d'erreurs à jour","EXAMEN BLANC · mer. 13/01, 8h30"]]],
+ F:[["Œuvres",["Montaigne lu + fiche (12/12)","Diderot lu (13 et 16/12)","Fiche Diderot + tableau Montaigne / Diderot (17/12)","Staël lue (26/12)","Staël · fiche + tableau des 3 œuvres (27/12)","Références Mozart fichées (27/12)"]],["Dissertations",["Méthode fichée (18/12)","Dissertation n°1 · plan + intro (19/12)","Examen blanc maison n°1 (30/12)","Plan chrono (4/01)","Examen blanc maison n°2 (9/01)","EXAMEN BLANC · lun. 11/01, 8h30"]]],
+ H:[["Inde 1600-1948",["L'Inde anglaise · complet (12-13/12)","Inde moderne · p. 491-551 (14-15/12)","Inde moderne · p. 225-349 (19/12)","Inde moderne · p. 350-445 (20-21/12)","Inde moderne · p. 552-fin (21-22/12)","Inde moderne · p. 446-490 (24/12)","Synthèse Inde 1757-1947"]],["Traite atlantique",["p. 1-130 (26-27/12)","p. 131-300 (28/12)","Fiche synthèse"]],["Toussaint Louverture",["p. 1-120 (29-30/12)","p. 121-240 (1-2/01)","p. 241-300 + fiche (3/01)"]],["Dissertations",["Examen blanc maison n°1 · Inde (29/12)","Examen blanc maison n°2 · Traite / Toussaint (3/01)","Plans-types (6 et 8/01)","EXAMEN BLANC · mar. 12/01, 9h00"]]],
+ G:[["Oral · mar. 12/01, passage 14h10",["Inventaire du programme (15/12)","Chapitre 1 (15/12)","Chapitre 2 (22/12)","Chapitre 3 (26/12)","Chapitre 4 (28/12)","Synthèse + 5 sujets probables (2/01)","Oral blanc n°1 (3/01)","Oral blanc n°2 (7/01)","Orals blancs n°3 et 4 (9/01)"]]],
+ A:[["Poésie",["Frost · poème 1","Frost · poème 2","Frost · poème 3","Frost · poème 4","Frost · poème 5","Frost · poème 6","Frost · poème 7","Tableau des 7 poèmes (19/12)","Essay Frost chrono (20/12)","Dickinson · poèmes 1 à 4 (21-23/12)"]],["Romans",["Jane Eyre · ch. 1-10 (24/12)","Jane Eyre · ch. 11-27 (26/12)","Jane Eyre · ch. 28-38 + fiche (27/12)","The Handmaid's Tale · parties I-V (28/12)","The Handmaid's Tale · parties VI-X (29/12)","The Handmaid's Tale · parties XI-XV + Historical Notes (30/12)","Fiche The Handmaid's Tale (1/01)"]],["Épreuves",["Examen blanc maison écrit + oral (2/01)","ORAL · mer. 13/01, passage 15h30","EXAMEN BLANC · jeu. 14/01, 8h30"]]]
 };
 
 const DEADLINES=[
- ["2026-11-18","H","Inde anglaise p. 70-117 lues (cours)",""],
- ["2026-11-19","M","Géométrie S1 + S2 à rendre (cours de maths de 8h30)","Prêtes et relues mercredi soir."],
- ["2026-11-19","H","Inde anglaise p. 117-fin lues (cours)",""],
- ["2026-11-20","F","Examen écrit « Ici et l'ailleurs » · Montaigne + Diderot",""],
- ["2026-11-22","M","Analyse S1 → S6 faites (S6 au chrono)",""],
- ["2026-11-25","H","Inde moderne p. 225-294 · exposé sur la révolte des cipayes",""],
- ["2026-11-26","H","Inde moderne p. 295-349",""],
- ["2026-11-27","A","Dissertation sur les 7 poèmes de Robert Frost",""],
- ["2026-11-29","M","Point d'étape : analyse S1-S13 + géométrie S1-S6",""],
- ["2026-11-30","S","Reprise du sport · 1h30 par jour (sauf jeudi)",""],
- ["2026-12-02","M","Toutes les séries faites : analyse S1-S15 + géométrie S1-S8",""],
- ["2026-12-04","M","TEST DE MATHS · toutes les séries d'analyse + géométrie S1-S8",""],
- ["2026-12-05","H","Inde anglaise p. 1-70 rattrapées",""],
- ["2026-12-09","H","Inde moderne p. 350-437 · exposé sur Amritsar (1919)",""],
- ["2026-12-10","H","Inde moderne p. 438-490",""],
- ["2026-12-16","H","Inde moderne p. 491-551 · exposé sur la Marche du sel (1930)",""],
- ["2026-12-23","H","Inde moderne p. 552-fin · exposé sur l'assassinat de Gandhi · dernier cours (supposé)",""],
- ["2026-12-26","R","Début des examens blancs maison (un par jour)",""],
- ["2027-01-04","M","EXAMEN BLANC · Maths (4h)",""],
- ["2027-01-05","F","EXAMEN BLANC · Français (4h)",""],
- ["2027-01-06","H","EXAMEN BLANC · Histoire (4h)",""],
- ["2027-01-07","G","EXAMEN BLANC · Géographie (4h) + oral",""],
- ["2027-01-08","A","EXAMEN BLANC · Anglais écrit + oral",""],
- ["2027-01-20","H","Test de lecture géant « De l'Empire britannique au Commonwealth »","À lire à la maison, après les blancs (hors de ce plan)."]
+ ["2026-12-16","H","Inde moderne p. 491-551 lues · exposé sur la Marche du sel",""],
+ ["2026-12-19","M","Analyse S1 → S10 faites",""],
+ ["2026-12-23","H","Inde moderne p. 552-fin lues · exposé sur l'assassinat de Gandhi · dernier cours (supposé)",""],
+ ["2026-12-23","A","Les 7 poèmes de Frost et les 4 de Dickinson travaillés",""],
+ ["2026-12-27","A","Jane Eyre terminé + fiche",""],
+ ["2026-12-28","H","Inde complète (1757-1947) + Traite terminée",""],
+ ["2026-12-29","H","Examen blanc maison · Histoire n°1 (Inde)",""],
+ ["2026-12-30","F","Examen blanc maison · Français n°1",""],
+ ["2026-12-31","M","Examen blanc maison · Maths n°1 (analyse S1-S15 faite)",""],
+ ["2027-01-02","A","Examen blanc maison · Anglais écrit + oral",""],
+ ["2027-01-03","H","Toussaint terminé + examen blanc maison Histoire n°2",""],
+ ["2027-01-04","R","Reprise des cours (supposée)",""],
+ ["2027-01-09","F","Examen blanc maison · Français n°2",""],
+ ["2027-01-11","F","EXAMEN BLANC · Français écrit · 8h30-12h30",""],
+ ["2027-01-12","H","EXAMEN BLANC · Histoire écrit · 9h00-11h30",""],
+ ["2027-01-12","G","ORAL · Géographie · entrée 13h50, passage 14h10","Aucune modification de passage n'est tolérée."],
+ ["2027-01-13","M","EXAMEN BLANC · Maths écrit · 8h30-12h30",""],
+ ["2027-01-13","A","ORAL · Anglais · entrée 15h15, passage 15h30","Aucune modification de passage n'est tolérée."],
+ ["2027-01-14","A","EXAMEN BLANC · Anglais écrit · 8h30-12h30",""],
+ ["2027-01-20","H","Test de lecture « De l'Empire britannique au Commonwealth »","Après les examens blancs (hors de ce plan)."]
 ];
 
 /* =========================================================
@@ -798,11 +699,12 @@ const ICON={
  dl:'<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
  stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  meth:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+ lib:'<path d="M4 19V5a2 2 0 0 1 2-2h3v18H6a2 2 0 0 1-2-2z"/><path d="M9 3h4v18H9z"/><path d="M14.5 4.5l3.5-1 3 16-3.5 1z"/>',
  set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
-const VIEWS=[["today","Aujourd'hui"],["plan","Planning"],["cal","Calendrier"],["subj","Matières"],["read","Lectures"],["dl","Échéances"],["stats","Statistiques"],["meth","Méthodes"],["set","Réglages & aide"]];
+const VIEWS=[["today","Aujourd'hui"],["plan","Planning"],["cal","Calendrier"],["subj","Matières"],["read","Lectures"],["dl","Échéances"],["stats","Statistiques"],["meth","Méthodes"],["lib","Bibliothèque"],["set","Réglages & aide"]];
 let view="today";
-document.getElementById("navs").innerHTML=VIEWS.map(([k,l],i)=>`<button class="nav ${k===view?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}<kbd>${i+1}</kbd></button>`).join("");
+document.getElementById("navs").innerHTML=VIEWS.map(([k,l],i)=>`<button class="nav ${k===view?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}<kbd>${i<9?i+1:0}</kbd></button>`).join("");
 function go(v){view=v;document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("on",n.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));render(v);window.scrollTo({top:0});}
 document.getElementById("navs").addEventListener("click",e=>{const b=e.target.closest(".nav");if(b)go(b.dataset.v);});
 
@@ -813,7 +715,7 @@ let openBlocks=new Set();
    VUE AUJOURD'HUI
    ========================================================= */
 function phaseOf(ds){
-  const ph=[["2026-11-17","Semaine critique : géométrie S1-S2, Inde, examen de français"],["2026-11-21","Sprint analyse S1 → S6 + Frost"],["2026-11-23","Frost (27/11) + analyse S7 → S10"],["2026-11-28","Dernière ligne droite : analyse S11 → S15, géométrie S4 → S8"],["2026-12-04","Test de maths, puis Traite, Staël, Dickinson"],["2026-12-07","Inde moderne + Traite + Jane Eyre"],["2026-12-14","Toussaint + The Handmaid's Tale"],["2026-12-24","Vacances · examens blancs maison"],["2027-01-04","Semaine des examens blancs"]];
+  const ph=[["2026-12-11","Lancement ce soir"],["2026-12-12","Fondations : analyse S1-S10, Inde, Montaigne + Diderot, Frost"],["2026-12-21","Inde moderne, Dickinson, géométrie"],["2026-12-24","Vacances : Traite, Staël, Jane Eyre, analyse S12-S15"],["2026-12-29","Examens blancs maison + Toussaint + The Handmaid's Tale"],["2027-01-04","Dernière semaine : plans-types, oraux, références"],["2027-01-11","Semaine des examens blancs"]];
   let r=ph[0][1];ph.forEach(p=>{if(ds>=p[0])r=p[1];});return r;
 }
 function currentBlock(ds){
@@ -975,7 +877,7 @@ function renderDl(){
     const k="dl"+d[0]+d[2].slice(0,12),j=diffDays(t,d[0]),done=S.dl[k];
     return `<div class="dline ${j<0||done?'past':''}"><div class="when">${shortD(d[0])}</div><div class="j ${j>=0&&j<=3&&!done?'soon':''}">${j<0?"passé":j===0?"auj.":"J-"+j}</div><div><span class="tchip" style="--c:${SUBJ[d[1]][1]}">${SUBJ[d[1]][0]}</span> <b>${esc(d[2])}</b>${d[3]?`<div style="font-size:12px;color:var(--mute);margin-top:3px">${esc(d[3])}</div>`:""}</div><input type="checkbox" class="chk" style="--c:var(--ok)" data-dl="${k}" ${done?'checked':''}></div>`;
   }).join("");
-  document.getElementById("v-dl").innerHTML=`<div class="top"><div><h1>Échéances</h1><p>Coche quand c'est rendu ou passé.</p></div></div><div class="note">Hypothèses à vérifier : derniers cours le mercredi 23 décembre (la lecture de l'Inde est prévue ce jour-là), vacances du 24 décembre au 3 janvier. Géométrie S5 à S8 : contenu exact à confirmer (je n'ai pas encore les énoncés).</div><div class="card">${rows}</div>`;
+  document.getElementById("v-dl").innerHTML=`<div class="top"><div><h1>Échéances</h1><p>Coche quand c'est rendu ou passé.</p></div></div><div class="note">Hypothèses à vérifier : derniers cours le mercredi 23 décembre, vacances du 24 décembre au 3 janvier, reprise le lundi 4 janvier. Géométrie S5 à S8 : contenu exact à confirmer.</div><div class="card">${rows}</div>`;
 }
 
 /* =========================================================
@@ -1011,7 +913,7 @@ function renderStats(){
    ========================================================= */
 function renderMeth(){
  document.getElementById("v-meth").innerHTML=`<div class="top"><div><h1>Méthodes</h1><p>Comment travailler chaque bloc pour viser 6/6.</p></div></div>
- <div class="note"><b>Réalisme.</b> 6/6 partout, c'est le plafond, et ce plan est construit pour l'atteindre. Le volume reste énorme : analyse 1→10, géométrie 1→10, environ 1 200 pages d'histoire, 4 œuvres en anglais, 3 en français. La clé n'est pas de tout lire, c'est de tout <i>traiter activement</i>. Si tu prends un jour de retard, ne décale pas tout : saute le bloc le moins urgent de la semaine et garde les échéances.</div>
+ <div class="note"><b>Réalisme.</b> Tu repars de zéro à un mois des examens blancs : 6/6 partout reste l'objectif, mais seule une exécution quasi parfaite de ce plan peut y mener. La clé n'est pas de tout lire, c'est de tout <i>traiter activement</i> : fiches, rappel actif, oral, épreuves chronométrées. Les dossiers de classe passent avant les livres de la Bibliothèque. Si tu prends un jour de retard, ne décale pas tout : saute le bloc le moins urgent de la semaine et garde les examens blancs maison.</div>
  <div class="card">
  <details class="acc" open><summary>⚡ Règles d'or</summary><div class="in"><ul>
   <li><b>50 min de travail / 10 min de pause</b>, téléphone dans une autre pièce. Utilise le bouton ▶ Focus.</li>
@@ -1038,18 +940,20 @@ function renderMeth(){
   <p><b>Développement</b> : 2 parties équilibrées, 2-3 sous-parties. Chaque paragraphe : idée → faits datés, acteurs, chiffres → explication → mini-bilan relié à la problématique.</p>
   <p><b>Conclusion</b> : réponse claire + ouverture.</p>
   <p><b>Ce qui fait un 6</b> : précision (dates, noms, chiffres), nuance, lien constant avec la problématique. Pour chaque dossier, prépare 4-5 problématiques probables avec leur plan.</p>
-  <p><b>Inde 1757-1947, repères</b> : Plassey (1757) · Compagnie des Indes · révolte des cipayes (1857) et passage à la Couronne (1858) · Congrès national indien (1885) · Amritsar (1919) · Gandhi et la non-coopération · Marche du sel (1930) · indépendance et partition (1947) · assassinat de Gandhi (30.1.1948).</p></div></details>
+  <p><b>L'épreuve</b> : 2h30 seulement (9h00-11h30). Compte 25 min de brouillon, 1h55 de rédaction, 10 min de relecture.</p>
+  <p><b>Sujets possibles</b> : tout sur la traite atlantique, Toussaint Louverture et la révolution de Saint-Domingue, la conquête et la colonisation de l'Inde, la révolte des cipayes, le mouvement national, Gandhi, l'indépendance et la partition Inde / Pakistan. Les dates clés et les références sont dans l'onglet Bibliothèque.</p></div></details>
  <details class="acc"><summary><span class="tchip" style="--c:var(--A)">Anglais</span> Literary essay</summary><div class="in">
   <p><b>Introduction</b> : contexte (auteur, époque), résumé bref, <b>thesis statement</b> qui répond au sujet, annonce.</p>
   <p><b>Paragraphes PEAL</b> : <b>P</b>oint → <b>E</b>vidence (citation courte) → <b>A</b>nalysis (mots, images, forme) → <b>L</b>ink à la thèse.</p>
   <p><b>Poésie</b> : speaker, tone, imagery, structure, rhyme et meter. Frost : vers réguliers, langage simple et ambiguïté, nature comme miroir des choix humains. Dickinson : tirets, majuscules, rimes imparfaites (slant rhyme), common meter ; mort, foi, intériorité.</p>
   <p><b>Par poème, prépare</b> : 3 thèmes, 5 citations, 3 procédés formels, 1 lecture alternative.</p>
   <p><b>Romans</b> : intrigue par partie, arcs des personnages, 4 thèmes, 15 citations, contexte (Jane Eyre : 1847, roman victorien ; The Handmaid's Tale : 1985, dystopie).</p></div></details>
- <details class="acc"><summary><span class="tchip" style="--c:var(--G)">Géo</span> / <span class="tchip" style="--c:var(--A)">Anglais</span> Oral 15 min de prépa + 15 min</summary><div class="in">
-  <p><b>Prépa</b> : 2 min pour comprendre le sujet et poser la problématique, 10 min de plan en mots-clés (jamais de phrases rédigées), 3 min pour écrire l'intro et la conclusion.</p>
+ <details class="acc"><summary><span class="tchip" style="--c:var(--G)">Géo</span> / <span class="tchip" style="--c:var(--A)">Anglais</span> Les oraux du 12 et du 13 janvier</summary><div class="in">
+  <p><b>Tes horaires</b> : géographie le mardi 12 janvier (entrée 13h50, passage 14h10, donc 20 min de préparation) ; anglais le mercredi 13 janvier (entrée 15h15, passage 15h30, donc 15 min de préparation). Aucune modification de passage n'est tolérée : arrive 10 min avant l'entrée.</p>
+  <p><b>Prépa</b> : 2 min pour comprendre le sujet et poser la problématique, 10 min de plan en mots-clés (jamais de phrases rédigées), 3 min pour écrire l'intro et la conclusion. En géo, garde 5 min pour un croquis.</p>
   <p><b>Passage</b> : intro 2 min → I 5 min → II 5 min → conclusion 2 min. Regarde le jury, parle lentement.</p>
   <p>Toujours au minuteur et enregistré, puis réécouté.</p></div></details>
- <details class="acc" open><summary><span class="tchip" style="--c:var(--M)">Maths</span> Test du 4 décembre · tout ce qu'il faut savoir faire</summary><div class="in">
+ <details class="acc"><summary><span class="tchip" style="--c:var(--M)">Maths</span> Examen blanc du 13 janvier · tout ce qu'il faut savoir faire</summary><div class="in">
   <p><b>Analyse</b></p><ul>
   <li><b>S1</b> : zéros (affine, Δ, mise en évidence, produit nul), tableau de signes, inéquations.</li>
   <li><b>S2</b> : transformations (−g, g(−x), |g|, 2−f, f+g, f·g) ; affine par 2 points, parabole par 3 points ; intersections.</li>
@@ -1079,6 +983,136 @@ function renderMeth(){
   <p><b>Ex. 2</b> : f(x) = 2x(x² − 3x + 2) = 2x(x−1)(x−2) → zéros (0;0), (1;0), (2;0). Signes : − sur ]−∞;0[, + sur ]0;1[, − sur ]1;2[, + sur ]2;+∞[. f'(x) = 6x² − 12x + 4. f(1) = 0, f'(1) = −2 → tangente <b>y = −2x + 2</b>.</p>
   <p><b>Ex. 3</b> : f(x) = g(x) ⇔ −4x² + (6−k)x − 1 = 0. Un seul point ⇔ Δ = (6−k)² − 16 = 0 ⇔ <b>k = 2 ou k = 10</b>. k = 2 : x = 1/2, point (0,5 ; 1,75). k = 10 : x = −1/2, point (−0,5 ; −4,75).</p></details></div></details>
  </div>`;
+}
+
+/* =========================================================
+   VUE BIBLIOTHÈQUE (livres, manuels, références Mozart)
+   ========================================================= */
+const LIB=[
+ {s:"F",title:"Français · écrit",when:"Lundi 11 janvier · 8h30–12h30",
+  mozart:"Ouvre sur un paradoxe : « Je hais les voyages et les explorateurs », première phrase de Tristes Tropiques (1955)… écrite par un explorateur, Claude Lévi-Strauss. Puis, dans chaque partie, fais dialoguer Montaigne, Diderot ou Staël avec un auteur d'une autre époque.",
+  groups:[
+   ["Indispensable",[
+    ["Montaigne, « Des Cannibales » (Essais, I, 31)","À lire en entier, en français modernisé.","Lire en entier"],
+    ["Diderot, Supplément au Voyage de Bougainville (écrit en 1772, publié en 1796)","À lire en entier.","Lire en entier"],
+    ["Germaine de Staël, l'œuvre au programme","Les chapitres travaillés en classe (De l'Allemagne, 1813, ou Corinne ou l'Italie, 1807 : vérifie laquelle).","Lire en entier"],
+    ["Tzvetan Todorov, Nous et les autres. La réflexion française sur la diversité humaine (Seuil, 1989)","Le manuel idéal de ton thème : lis les chapitres sur Montaigne et Diderot.","Extrait ciblé"]]],
+   ["Références Mozart",[
+    ["Montaigne, « Des Coches » (Essais, III, 6)","L'autre essai sur le Nouveau Monde : « Notre monde vient d'en trouver un autre ». Il dénonce la conquête, et prolonge « Des Cannibales ».","À ficher"],
+    ["Pascal, Pensées","« Vérité au-deçà des Pyrénées, erreur au-delà. » : le relativisme en une ligne.","À ficher"],
+    ["Montesquieu, Lettres persanes (1721), lettre 30","« Comment peut-on être Persan ? » : l'ailleurs qui regarde l'ici.","À ficher"],
+    ["Voltaire, Candide (1759), chapitre 19","Le nègre de Surinam : « C'est à ce prix que vous mangez du sucre en Europe. » Un pont direct avec la traite en histoire.","À ficher"],
+    ["Bougainville, Voyage autour du monde (1771)","La source que Diderot détourne : Tahiti, la « Nouvelle-Cythère ».","À ficher"],
+    ["Baudelaire, « Le Voyage » (Les Fleurs du mal, 1861)","« Amer savoir, celui qu'on tire du voyage ! » : partir pour ne retrouver que soi.","À ficher"],
+    ["Lévi-Strauss, Race et histoire (1952)","« Le barbare, c'est d'abord l'homme qui croit à la barbarie. » : Montaigne, quatre siècles plus tard.","À ficher"],
+    ["Victor Segalen, Essai sur l'exotisme (écrit entre 1904 et 1918)","L'exotisme comme expérience du « Divers », pas comme carte postale.","À ficher"],
+    ["Edward Said, L'Orientalisme (1978)","L'« ailleurs » est aussi une image fabriquée par l'Occident.","À ficher"],
+    ["Staël, De l'Allemagne","« Il faut, dans nos temps modernes, avoir l'esprit européen. » Et le livre fut pilonné sur ordre de Napoléon en 1810.","À ficher"],
+    ["Le geste local : Coppet","Staël fait du château de Coppet, à 40 min de Lausanne, un foyer intellectuel européen face à Napoléon : un « ailleurs » d'où l'on juge la France.","À ficher"]]],
+   ["Vidéo & audio",[
+    ["Un podcast France Culture sur Montaigne et les cannibales","Cherche « Montaigne cannibales France Culture » : à écouter dans les trajets.","Audio"]]],
+   ["Si tu as le temps",[
+    ["Lévi-Strauss, Tristes Tropiques (1955)","Le premier chapitre seulement.","Extrait ciblé"],
+    ["Todorov, La Conquête de l'Amérique. La question de l'autre (1982)","Pour approfondir « Des Coches ».","Extrait ciblé"]]]
+  ]},
+ {s:"H",title:"Histoire · écrit",when:"Mardi 12 janvier · 9h00–11h30",
+  mozart:"Commence par une image forte. Toussaint Louverture meurt le 7 avril 1803 au fort de Joux, dans le Jura, à environ 1h15 de Lausanne : la révolution de Saint-Domingue s'achève dans nos montagnes. Pour l'Inde : le mot anglais « loot » (butin) vient de l'hindoustani, c'est l'un des premiers mots indiens entrés dans l'anglais (Dalrymple).",
+  groups:[
+   ["Indispensable",[
+    ["Tes 4 dossiers de classe","Inde anglaise, Histoire de l'Inde moderne, Traite, Toussaint : c'est la base de la note. « Histoire de l'Inde moderne » est très probablement l'ouvrage dirigé par Claude Markovits (Fayard, 1994), la référence française du sujet.","Lire en entier"],
+    ["Olivier Pétré-Grenouilleau, Les Traites négrières. Essai d'histoire globale (Gallimard, 2004)","Introduction + chapitres sur la traite atlantique. Retiens les 3 traites : atlantique, orientale, intra-africaine.","Extrait ciblé"],
+    ["Sudhir Hazareesingh, Toussaint Louverture (Flammarion, 2021 ; Black Spartacus, 2020, prix Wolfson)","La biographie de référence aujourd'hui : chapitres 1791-1803.","Extrait ciblé"],
+    ["William Dalrymple, The Anarchy (2019)","L'ascension de la Compagnie des Indes : Plassey (1757), Buxar (1764), diwani (1765).","Extrait ciblé"],
+    ["Yasmin Khan, The Great Partition (2007)","La partition de 1947 : introduction + chapitres sur 1946-1947.","Extrait ciblé"]]],
+   ["Références Mozart · Traite & Toussaint",[
+    ["Toussaint, au moment d'être déporté (1802)","« En me renversant, on n'a abattu à Saint-Domingue que le tronc de l'arbre de la liberté des noirs ; il repoussera par les racines, parce qu'elles sont profondes et nombreuses. »","À ficher"],
+    ["C. L. R. James, Les Jacobins noirs (1938)","Le classique qui fait de Toussaint un héros révolutionnaire universel.","À ficher"],
+    ["Michel-Rolph Trouillot, Silencing the Past (1995)","La révolution haïtienne était « impensable » pour les Européens de l'époque, d'où son effacement des récits.","À ficher"],
+    ["Susan Buck-Morss, « Hegel and Haiti » (2000)","Hegel aurait pensé la dialectique du maître et de l'esclave en lisant la presse sur Saint-Domingue. Thèse débattue : parfaite pour nuancer.","À ficher"],
+    ["Wordsworth, sonnet « To Toussaint L'Ouverture » (1802)","Un poète anglais rend hommage au prisonnier de Napoléon : un pont avec l'anglais.","À ficher"],
+    ["La « dette de l'indépendance »","En 1825, la France impose à Haïti une indemnité de 150 millions de francs, réduite à 90 millions en 1838 ; enquête du New York Times « The Ransom » (2022).","À ficher"],
+    ["Eric Williams, Capitalism and Slavery (1944) contre Seymour Drescher, Econocide (1977)","L'abolition britannique : intérêt économique ou combat moral ? Le débat historiographique idéal pour une 2e partie.","À ficher"],
+    ["Base de données SlaveVoyages","Environ 12,5 millions d'Africains embarqués et 10,7 millions débarqués, sur environ 36 000 voyages.","À ficher"],
+    ["Olaudah Equiano, The Interesting Narrative (1789)","Le témoignage d'un ancien esclave devenu abolitionniste.","À ficher"],
+    ["Les dates qui font la différence","Code noir (1685) · Bois-Caïman (août 1791) · abolition par Sonthonax (29 août 1793) puis par la Convention (4 février 1794) · rétablissement (1802) · Vertières (18 novembre 1803) · indépendance d'Haïti (1er janvier 1804) · abolition britannique de la traite (1807) · abolition française définitive (27 avril 1848, Schœlcher).","À ficher"]]],
+   ["Références Mozart · Inde",[
+    ["Marx, articles sur l'Inde dans le New York Daily Tribune (1853 et 1857)","La colonisation à la fois destruction et « révolution sociale ».","À ficher"],
+    ["1857 : « mutinerie » ou « guerre d'indépendance » ?","Les Britanniques parlent de mutinerie, V. D. Savarkar de « première guerre d'indépendance » (1909) : le nom même est un enjeu.","À ficher"],
+    ["Subaltern Studies (Ranajit Guha, 1982)","Écrire l'histoire de l'Inde « par en bas » : paysans, anonymes.","À ficher"],
+    ["Shashi Tharoor, discours à l'Oxford Union (2015) et An Era of Darkness (2016)","La Grande-Bretagne doit-elle des réparations à l'Inde ? (vidéo virale)","À ficher"],
+    ["Nehru, discours « Tryst with Destiny » (nuit du 14 au 15 août 1947)","L'indépendance proclamée à minuit.","À ficher"],
+    ["Saadat Hasan Manto, « Toba Tek Singh » (1955) et Salman Rushdie, Midnight's Children (1981)","La partition vue par la littérature : un fou qui ne sait plus s'il est en Inde ou au Pakistan ; un héros né à minuit le 15 août 1947.","À ficher"],
+    ["Les dates qui font la différence","Plassey (1757) · Buxar (1764) · 1857-1858 · Victoria impératrice des Indes (1877) · Congrès (1885) · partition du Bengale (1905) · Ligue musulmane (1906) · Amritsar (13 avril 1919) · non-coopération (1920-1922) · Marche du sel (12 mars-6 avril 1930) · résolution de Lahore (1940) · Quit India (8 août 1942) · Direct Action Day (16 août 1946) · indépendance (14-15 août 1947) · assassinat de Gandhi (30 janvier 1948).","À ficher"]]],
+   ["Vidéo & audio",[
+    ["Arte, « Les Routes de l'esclavage » (2018, 4 épisodes)","Avec l'historienne Catherine Coquery-Vidrovitch (livre du même nom, 2018).","Vidéo"],
+    ["Film « Gandhi » (Richard Attenborough, 1982)","3h : à regarder en 2 soirs ou en accéléré pendant le sport.","Vidéo"],
+    ["Film « Le Dernier Vice-Roi des Indes » (Gurinder Chadha, 2017)","La partition vue depuis le palais de Mountbatten.","Vidéo"],
+    ["Shashi Tharoor à l'Oxford Union (2015)","Sur YouTube, 15 min.","Vidéo"]]],
+   ["Si tu as le temps",[
+    ["Ramachandra Guha, Gandhi: The Years That Changed the World, 1914-1948 (2018)","La biographie de référence de Gandhi.","Extrait ciblé"],
+    ["Laurent Dubois, Les Vengeurs du Nouveau Monde (2005)","L'histoire de la révolution haïtienne.","Extrait ciblé"],
+    ["Gandhi, Hind Swaraj (1909)","Court : toute sa pensée en moins de 100 pages.","Lire en entier"]]]
+  ]},
+ {s:"M",title:"Maths · écrit",when:"Mercredi 13 janvier · 8h30–12h30",
+  mozart:"En maths, l'originalité, c'est une rédaction impeccable : annonce ta démarche en une ligne, justifie chaque étape, vérifie chaque résultat (dérive ta primitive, teste une valeur), termine par une phrase de conclusion, et trace un graphe propre avec asymptotes et points remarquables. C'est ce qui sépare un 5 d'un 6.",
+  groups:[
+   ["Indispensable",[
+    ["Tes séries S1 à S15, la géométrie et la série de Noël, avec les corrigés","Rien ne remplace ça.","Lire en entier"],
+    ["Ton cahier d'erreurs","À refaire à J+3 et J+7.","À ficher"],
+    ["Yvan Monka, maths-et-tiques.fr","Une vidéo courte par notion : Δ, dérivées, exponentielle, logarithme, intégrales, vecteurs.","Vidéo"]]],
+   ["Si tu as le temps",[
+    ["Exo7 (exo7.emath.fr)","Vidéos de cours et exercices corrigés, niveau université.","Vidéo"],
+    ["Khan Academy en français","Exercices corrigés automatiquement : dérivées, limites, intégrales.","Vidéo"]]]
+  ]},
+ {s:"A",title:"Anglais · écrit + oral",when:"Oral mercredi 13 janvier (entrée 15h15, passage 15h30) · écrit jeudi 14 janvier, 8h30–12h30",
+  mozart:"Relie les œuvres entre elles et à l'histoire. Bertha Mason, la « folle du grenier » de Jane Eyre, vient de la Jamaïque, et la fortune de Rochester est coloniale : Jean Rhys lui redonne la parole dans Wide Sargasso Sea (1966). Un pont direct avec la traite.",
+  groups:[
+   ["Indispensable",[
+    ["Les 7 poèmes de Frost et les 4 de Dickinson","Le texte et l'analyse faite en classe.","Lire en entier"],
+    ["Charlotte Brontë, Jane Eyre (1847)","Audiobook + passages clés.","Lire en entier"],
+    ["Margaret Atwood, The Handmaid's Tale (1985)","Audiobook + passages clés, y compris les « Historical Notes ».","Lire en entier"],
+    ["Helen Vendler, Dickinson: Selected Poems and Commentaries (2010)","Le commentaire de tes 4 poèmes.","Extrait ciblé"]]],
+   ["Références Mozart",[
+    ["Frost, « The Figure a Poem Makes » (1939)","Un poème « begins in delight and ends in wisdom », « a momentary stay against confusion ».","À ficher"],
+    ["Frost sur le vers libre","Écrire en vers libres, c'est comme jouer au tennis sans filet.","À ficher"],
+    ["Lionel Trilling (1959)","Frost, un poète « terrifiant », loin de l'image du vieux sage de la Nouvelle-Angleterre.","À ficher"],
+    ["David Orr, The Road Not Taken (2015)","Le poème que presque tout le monde comprend de travers (si ce poème est dans ta liste).","À ficher"],
+    ["Dickinson à T. W. Higginson (avril 1862)","« Are you too deeply occupied to say if my Verse is alive? »","À ficher"],
+    ["Jane Eyre, chapitres 23 et 38","« I am no bird; and no net ensnares me » · « Reader, I married him. »","À ficher"],
+    ["Sandra Gilbert et Susan Gubar, The Madwoman in the Attic (1979)","Bertha comme double sombre de Jane.","À ficher"],
+    ["Gayatri Spivak, « Three Women's Texts and a Critique of Imperialism » (1985)","La lecture postcoloniale de Jane Eyre.","À ficher"],
+    ["La dédicace de The Handmaid's Tale","À Perry Miller, son professeur de Harvard spécialiste des puritains, et à Mary Webster, une ancêtre accusée de sorcellerie : Gilead sort de l'histoire américaine.","À ficher"],
+    ["La règle d'Atwood","Ne rien mettre dans le roman qui ne soit déjà arrivé quelque part dans l'histoire.","À ficher"],
+    ["The Testaments (2019, Booker Prize)","La suite, publiée 34 ans plus tard.","À ficher"]]],
+   ["Vidéo & audio",[
+    ["Film « A Quiet Passion » (Terence Davies, 2016) ou série « Dickinson » (Apple TV+, 2019-2021)","Pour comprendre Dickinson en images.","Vidéo"],
+    ["Investiture de Kennedy (1961)","Frost récite « The Gift Outright » (vidéo d'archive).","Vidéo"]]],
+   ["Si tu as le temps",[
+    ["Jean Rhys, Wide Sargasso Sea (1966)","Court roman : au minimum, un résumé et la partie II.","Extrait ciblé"],
+    ["Jay Parini, Robert Frost: A Life (1999)","Le chapitre correspondant à tes poèmes.","Extrait ciblé"]]]
+  ]},
+ {s:"G",title:"Géographie · oral",when:"Mardi 12 janvier · entrée 13h50, passage 14h10",
+  mozart:"Dessine. Un croquis simple fait pendant la préparation (carte, schéma centre / périphérie, flèches de flux) et montré au jury vaut toutes les citations. Ajoute un exemple suisse ou lémanique quand c'est pertinent.",
+  groups:[
+   ["Indispensable",[
+    ["Ton cours et tes dossiers de géo","La base. Envoie à Claude la liste de tes chapitres pour des références sur mesure.","Lire en entier"],
+    ["Géoconfluences (geoconfluences.ens-lyon.fr)","La ressource des professeurs : définitions, études de cas.","Extrait ciblé"]]],
+   ["Vidéo & audio",[
+    ["« Le Dessous des cartes » (Arte)","Un épisode par thème du programme.","Vidéo"]]],
+   ["Si tu as le temps",[
+    ["Pascal Boniface et Hubert Védrine, Atlas du monde global","Pour les cartes et les chiffres clés.","Extrait ciblé"]]]
+  ]}
+];
+function renderLib(){
+  const el=document.getElementById("v-lib");
+  const tagCol={"Lire en entier":"var(--ink)","Extrait ciblé":"var(--M)","À ficher":"var(--H)","Vidéo":"var(--F)","Audio":"var(--A)"};
+  el.innerHTML=`<div class="top"><div><h1>Bibliothèque</h1><p>Livres, manuels et références par épreuve. Coche ce que tu as lu ou fiché.</p></div></div>
+  <div class="note"><b>Règle d'or des références.</b> Une à deux par partie, toujours précises (auteur, titre, date) et au service de ton argument, jamais plaquées. Une référence bien utilisée vaut plus que dix citées. Les dossiers de classe passent avant tout le reste : les livres « Extrait ciblé » se lisent par chapitres choisis, pas en entier.</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start">${LIB.map((x,xi)=>{
+    let t=0,o=0;x.groups.forEach((g,gi)=>g[1].forEach((it,ii)=>{t++;if(S.items["lib"+xi+"_"+gi+"_"+ii])o++;}));
+    return `<div class="card pad" style="--c:${SUBJ[x.s][1]}"><div class="sh">${ring(t?o/t:0,52,6,SUBJ[x.s][1],o+"/"+t)}<div><h3>${x.title}</h3><span>${x.when}</span></div></div>
+    <div style="border-left:3px solid var(--c);background:var(--panel2);border-radius:8px;padding:10px 12px;font-size:13px;margin:6px 0 4px"><b>🎼 Le geste Mozart</b> · ${esc(x.mozart)}</div>
+    ${x.groups.map((g,gi)=>`<div class="secT">${g[0]}</div>${g[1].map((it,ii)=>{const k="lib"+xi+"_"+gi+"_"+ii;return `<label class="it ${S.items[k]?'done':''}" style="--c:${SUBJ[x.s][1]}"><input type="checkbox" class="mini" data-item="${k}" ${S.items[k]?'checked':''}><span><b style="font-weight:600">${esc(it[0])}</b> <span class="type" style="color:${tagCol[it[2]]||'var(--dim)'}">· ${it[2]}</span><br><span style="color:var(--mute);font-size:12.5px">${esc(it[1])}</span></span></label>`;}).join("")}`).join("")}</div>`;}).join("")}</div>`;
 }
 
 /* =========================================================
@@ -1213,7 +1247,7 @@ document.addEventListener("change",e=>{
   const el=e.target;
   if(el.dataset.tick){setCheck(el.dataset.tick,el.checked);return;}
   if(el.dataset.step){if(el.checked)S.steps[el.dataset.step]=true;else delete S.steps[el.dataset.step];save();const li=el.closest("li");if(li)li.classList.toggle("done",el.checked);if(!F)render(view);return;}
-  if(el.dataset.item){if(el.checked)S.items[el.dataset.item]=true;else delete S.items[el.dataset.item];save();renderSubj();return;}
+  if(el.dataset.item){if(el.checked)S.items[el.dataset.item]=true;else delete S.items[el.dataset.item];save();render(view);return;}
   if(el.dataset.dl){if(el.checked)S.dl[el.dataset.dl]=true;else delete S.dl[el.dataset.dl];save();renderDl();return;}
   if(el.dataset.read){const r=READS.find(x=>x.id===el.dataset.read);S.pages[r.id]=Math.max(r.start,Math.min(rEnd(r),+el.value));save();renderRead();return;}
   if(el.dataset.rend){S.pages[el.dataset.rend+"_end"]=Math.max(1,+el.value);save();renderRead();return;}
@@ -1227,7 +1261,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(F)closeFocus();document.getElementById("help").classList.remove("on");return;}
   if(F)return;
   if(e.key==="?"){document.getElementById("help").classList.toggle("on");return;}
-  if(/^[1-9]$/.test(e.key)){go(VIEWS[+e.key-1][0]);return;}
+  if(/^[0-9]$/.test(e.key)){const k=e.key==="0"?9:+e.key-1;if(VIEWS[k])go(VIEWS[k][0]);return;}
   if(view!=="today")return;
   if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const i=Math.max(0,Math.min(DAYS.length-1,DAYS.indexOf(cur)+(e.key==="ArrowLeft"?-1:1)));cur=DAYS[i];openBlocks.clear();renderToday();}
   if(e.key.toLowerCase()==="t"){cur=today();if(cur<START)cur=START;if(cur>END)cur=END;renderToday();}
@@ -1275,7 +1309,7 @@ function confetti(){
 /* =========================================================
    RENDU
    ========================================================= */
-function render(v){({today:renderToday,plan:renderPlan,cal:renderCal,subj:renderSubj,read:renderRead,dl:renderDl,stats:renderStats,meth:renderMeth,set:renderSet})[v]();}
+function render(v){({today:renderToday,plan:renderPlan,cal:renderCal,subj:renderSubj,read:renderRead,dl:renderDl,stats:renderStats,meth:renderMeth,lib:renderLib,set:renderSet})[v]();}
 function renderAll(){render(view);}
 render("today");
 setInterval(()=>{if(view==="today"&&!F&&cur===today()&&!document.activeElement.matches("textarea"))renderToday();},60000);

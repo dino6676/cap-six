@@ -1,6 +1,6 @@
 # Cap Six · mode d'emploi
 
-**Cap Six** est ton plan de rattrapage PrEP sous forme d'appli : planning jour par jour jusqu'aux examens blancs du 4 janvier, suivi de progression, minuteur de concentration, suivi des lectures, échéances et méthodes. Le nom vient de l'objectif : **6/6 dans chaque épreuve**, et garder le cap.
+**Cap Six** est ton plan de rattrapage PrEP sous forme d'appli : planning jour par jour jusqu'aux examens blancs du 11 au 14 janvier 2027, suivi de progression, minuteur de concentration, suivi des lectures, échéances et méthodes. Le nom vient de l'objectif : **6/6 dans chaque épreuve**, et garder le cap.
 
 ---
 
@@ -105,7 +105,7 @@ L'appli enregistre ta progression dans un **Gist secret** de ton compte GitHub (
 1. Sur github.com : ta photo de profil → **Settings** → tout en bas **Developer settings** → **Personal access tokens** → **Tokens (classic)** → **Generate new token (classic)**.
 2. **Note** : `Cap Six` · **Expiration** : 90 jours · coche **uniquement** la case **`gist`** → **Generate token**.
 3. **Copie le token** (`ghp_…`) : GitHub ne l'affiche qu'une fois.
-4. Dans l'appli sur le Mac : **Réglages & aide** (touche `9`) → colle le token → **Activer la synchro Mac ↔ iPhone**.
+4. Dans l'appli sur le Mac : **Réglages & aide** (touche `0`) → colle le token → **Activer la synchro Mac ↔ iPhone**.
 5. Sur l'iPhone : même chose avec le **même token**. L'appli retrouve toute seule ta progression.
 
 Ensuite, tout se synchronise automatiquement : à chaque case cochée, à l'ouverture de l'appli et toutes les minutes.
@@ -148,8 +148,9 @@ Pour que Claude retrouve facilement l'appli dans une nouvelle conversation, donn
 | **Lectures** | `5` | Mets à jour ta page atteinte : l'appli calcule où tu devrais en être aujourd'hui. |
 | **Échéances** | `6` | Tout ce qui est noté ou à rendre, avec compte à rebours. |
 | **Statistiques** | `7` | Heures faites par matière, régularité sur 21 jours, temps de concentration. |
-| **Méthodes** | `8` | Dissertations, essay, oral 15/15, lecture rapide, checklist du test de maths du 4/12. |
-| **Réglages & aide** | `9` | Synchro, sauvegarde, installation, demande à Claude. |
+| **Méthodes** | `8` | Dissertations, essay, oraux, lecture rapide, checklist de maths. |
+| **Bibliothèque** | `9` | Livres, manuels et « références Mozart » pour chaque épreuve. |
+| **Réglages & aide** | `0` | Synchro, sauvegarde, installation, demande à Claude. |
 
 **Raccourcis sur Mac** : `←` `→` jour précédent / suivant · `T` aujourd'hui · `F` minuteur sur le bloc en cours · `Espace` cocher le bloc en cours · `⌘K` chercher n'importe quel bloc · `?` aide.
 
