@@ -105,6 +105,7 @@ main{padding:22px 28px 80px;max-width:1240px;width:100%}
 .fixed{display:grid;grid-template-columns:92px 1fr;gap:12px}
 .fixed .t{font:500 12px "JetBrains Mono",monospace;color:var(--dim);text-align:right;padding-top:7px}
 .fixed .f{color:var(--dim);font-size:12px;padding:6px 12px;border-left:2px dashed var(--line);margin-left:2px}
+.fixed.cine .f{color:var(--ink);background:color-mix(in srgb,var(--F) 7%,var(--panel));border-left:3px solid var(--F);border-radius:0 8px 8px 0;font-size:12.5px}
 .nowline{position:relative;height:0;margin:2px 0 2px 104px;border-top:2px solid var(--F)}
 .nowline::before{content:"maintenant";position:absolute;left:-92px;top:-9px;font:700 10px Inter;color:var(--F);text-transform:uppercase;letter-spacing:.06em}
 .side .card{margin-bottom:14px}
@@ -501,6 +502,15 @@ const P={
 function mock(s,title,detail,a,b){return [["08h00–12h00",s,"exam",title,detail+"|Conditions réelles, sans notes"],["13h30–15h00",s,"exos","Correction détaillée","Cahier d'erreurs : ce que tu ferais différemment"],["15h15–16h45","S","sport","Sport",""],["17h00–18h30",...a],["20h00–21h30",...b]];}
 function examDay(s,title,ev){return [["Selon convocation",s,"exam",title,"Lis tout le sujet d'abord|Garde 20 min de relecture"],["19h30–21h00",...ev],["22h30","R","bilan","Coucher",""]];}
 
+/* Ciné-club (facultatif, sur les moments libres) */
+const CINE={
+ "2026-12-13":["dès 19h00","Le Cercle des poètes disparus (1989) : la poésie comme liberté, avec un clin d'œil à Frost"],
+ "2026-12-20":["dès 19h00","Jane Eyre (Cary Fukunaga, 2011) : l'histoire en tête avant de la travailler"],
+ "2026-12-24":["dès 15h00","La Controverse de Valladolid (1992) : Las Casas contre Sepúlveda, le prolongement de Montaigne"],
+ "2026-12-25":["Après-midi","Gandhi (Richard Attenborough, 1982), si tu en as envie"],
+ "2026-12-31":["dès 17h00","The Handmaid's Tale, saison 1, épisode 1 : maintenant que tu as lu le livre"],
+ "2027-01-01":["Soirée","Amazing Grace (2006) : Wilberforce et l'abolition de la traite britannique"]
+};
 /* Lectures suivies (objectif interpolé entre jalons) */
 const READS=[
  {id:"inde1",s:"H",name:"« L'Inde anglaise » (dossier complet)",unit:"p.",start:0,end:150,editEnd:true,ms:[["2026-12-11",0],["2026-12-12",90],["2026-12-13","end"]],note:"Saisis la dernière page réelle du dossier : les objectifs se recalculent."},
@@ -682,6 +692,7 @@ function blocks(ds){
     if(!v)return;
     out.push({id:ds+"|"+k,t,s:v[0],ty:v[1],title:v[2],steps:(v[3]||"").split("|").filter(Boolean),chk:true});
   });
+  if(CINE[ds])out.push({t:CINE[ds][0],fixed:true,cine:true,title:"🎬 Ciné-club (facultatif) · "+CINE[ds][1]});
   out.forEach(b=>{if(b.chk)b.dur=durOf(b.t);});
   return _bc[ds]=out;
 }
@@ -753,7 +764,7 @@ function renderToday(){
   bs.forEach(b=>{
     const t=mins(b.t);
     if(!lineDone&&t&&t[0]>nowM){tl+=`<div class="nowline"></div>`;lineDone=true;}
-    if(b.fixed){tl+=`<div class="fixed"><div class="t">${b.t.split("–")[0]}</div><div class="f">${esc(b.title)}</div></div>`;return;}
+    if(b.fixed){tl+=`<div class="fixed ${b.cine?'cine':''}"><div class="t">${b.t.split("–")[0]}</div><div class="f">${esc(b.title)}</div></div>`;return;}
     const done=!!S.checks[b.id],isNow=cb&&cb.now===b,open=openBlocks.has(b.id);
     const sd=b.steps.filter((x,i)=>S.steps[b.id+"#"+i]).length;
     tl+=`<div class="blk" id="b-${cssId(b.id)}"><div class="t">${b.t.split("–")[0]}</div>
@@ -1009,7 +1020,11 @@ const LIB=[
     ["Edward Said, L'Orientalisme (1978)","L'« ailleurs » est aussi une image fabriquée par l'Occident.","À ficher"],
     ["Staël, De l'Allemagne","« Il faut, dans nos temps modernes, avoir l'esprit européen. » Et le livre fut pilonné sur ordre de Napoléon en 1810.","À ficher"],
     ["Le geste local : Coppet","Staël fait du château de Coppet, à 40 min de Lausanne, un foyer intellectuel européen face à Napoléon : un « ailleurs » d'où l'on juge la France.","À ficher"]]],
-   ["Vidéo & audio",[
+   ["Films & séries",[
+    ["La Controverse de Valladolid (téléfilm de Jean-Daniel Verhaeghe, 1992, scénario de Jean-Claude Carrière)","1550 : Las Casas contre Sepúlveda, les « Indiens » sont-ils des hommes à part entière ? Le prolongement parfait de Montaigne (« Des Cannibales », « Des Coches »).","Film"],
+    ["Les Révoltés du Bounty (Lewis Milestone, 1962, avec Marlon Brando)","Tahiti filmé comme un paradis face à la discipline européenne : la « Nouvelle-Cythère » de Bougainville et Diderot à l'écran.","Film"],
+    ["Le Nouveau Monde (Terrence Malick, 2005)","La rencontre de deux mondes en Virginie (1607), sans voix off moralisatrice : l'« ailleurs » vu des deux côtés.","Film"]]],
+   ["Audio",[
     ["Un podcast France Culture sur Montaigne et les cannibales","Cherche « Montaigne cannibales France Culture » : à écouter dans les trajets.","Audio"]]],
    ["Si tu as le temps",[
     ["Lévi-Strauss, Tristes Tropiques (1955)","Le premier chapitre seulement.","Extrait ciblé"],
@@ -1043,11 +1058,22 @@ const LIB=[
     ["Nehru, discours « Tryst with Destiny » (nuit du 14 au 15 août 1947)","L'indépendance proclamée à minuit.","À ficher"],
     ["Saadat Hasan Manto, « Toba Tek Singh » (1955) et Salman Rushdie, Midnight's Children (1981)","La partition vue par la littérature : un fou qui ne sait plus s'il est en Inde ou au Pakistan ; un héros né à minuit le 15 août 1947.","À ficher"],
     ["Les dates qui font la différence","Plassey (1757) · Buxar (1764) · 1857-1858 · Victoria impératrice des Indes (1877) · Congrès (1885) · partition du Bengale (1905) · Ligue musulmane (1906) · Amritsar (13 avril 1919) · non-coopération (1920-1922) · Marche du sel (12 mars-6 avril 1930) · résolution de Lahore (1940) · Quit India (8 août 1942) · Direct Action Day (16 août 1946) · indépendance (14-15 août 1947) · assassinat de Gandhi (30 janvier 1948).","À ficher"]]],
-   ["Vidéo & audio",[
-    ["Arte, « Les Routes de l'esclavage » (2018, 4 épisodes)","Avec l'historienne Catherine Coquery-Vidrovitch (livre du même nom, 2018).","Vidéo"],
-    ["Film « Gandhi » (Richard Attenborough, 1982)","3h : à regarder en 2 soirs ou en accéléré pendant le sport.","Vidéo"],
-    ["Film « Le Dernier Vice-Roi des Indes » (Gurinder Chadha, 2017)","La partition vue depuis le palais de Mountbatten.","Vidéo"],
-    ["Shashi Tharoor à l'Oxford Union (2015)","Sur YouTube, 15 min.","Vidéo"]]],
+   ["Films & séries · Traite & Toussaint",[
+    ["Arte, « Les Routes de l'esclavage » (2018, 4 épisodes)","Documentaire avec l'historienne Catherine Coquery-Vidrovitch (livre du même nom, 2018). Le meilleur point d'entrée.","Documentaire"],
+    ["Amistad (Steven Spielberg, 1997)","Révolte d'Africains sur un navire négrier (1839) et procès aux États-Unis : le Middle Passage à l'écran.","Film"],
+    ["Amazing Grace (Michael Apted, 2006)","Wilberforce et l'abolition britannique de la traite (1807) : la thèse « morale », à opposer à Eric Williams.","Film"],
+    ["Belle (Amma Asante, 2013)","Londres, fin du XVIIIe siècle, et l'affaire du Zong (1781) : plus de 130 captifs jetés à la mer pour toucher l'assurance.","Film"],
+    ["Toussaint Louverture (téléfilm de Philippe Niang, France 2, 2012, avec Jimmy Jean-Louis)","Deux parties : de l'esclavage au fort de Joux.","Série"],
+    ["12 Years a Slave (Steve McQueen, 2013)","L'esclavage dans le Sud des États-Unis : utile par contraste avec les Antilles.","Film"]]],
+   ["Films & séries · Inde",[
+    ["Gandhi (Richard Attenborough, 1982)","3h : de l'Afrique du Sud à l'assassinat. À regarder en 2 soirs.","Film"],
+    ["The Rising: Ballad of Mangal Pandey (Ketan Mehta, 2005)","Le cipaye de 1857, vu par le cinéma indien : la révolte comme « guerre d'indépendance ».","Film"],
+    ["Lagaan (Ashutosh Gowariker, 2001)","1893 : des villageois défient les Britanniques au cricket pour échapper à l'impôt. L'Inde coloniale vue d'en bas.","Film"],
+    ["Freedom at Midnight (série SonyLIV, 2024-2026, de Nikkhil Advani)","Adaptée de Cette nuit la liberté (Lapierre et Collins, 1975) : Nehru, Gandhi, Jinnah, Mountbatten, de l'indépendance à la partition.","Série"],
+    ["Le Dernier Vice-Roi des Indes (Gurinder Chadha, 2017)","La partition vue depuis le palais de Mountbatten.","Film"],
+    ["The Jewel in the Crown (ITV, 1984)","La fin du Raj, d'après le Quatuor indien de Paul Scott.","Série"],
+    ["Midnight's Children (Deepa Mehta, 2012)","L'adaptation du roman de Rushdie, scénarisée par lui-même.","Film"],
+    ["Shashi Tharoor à l'Oxford Union (2015)","Sur YouTube, 15 min : la Grande-Bretagne doit-elle des réparations à l'Inde ?","Documentaire"]]],
    ["Si tu as le temps",[
     ["Ramachandra Guha, Gandhi: The Years That Changed the World, 1914-1948 (2018)","La biographie de référence de Gandhi.","Extrait ciblé"],
     ["Laurent Dubois, Les Vengeurs du Nouveau Monde (2005)","L'histoire de la révolution haïtienne.","Extrait ciblé"],
@@ -1084,9 +1110,24 @@ const LIB=[
     ["La dédicace de The Handmaid's Tale","À Perry Miller, son professeur de Harvard spécialiste des puritains, et à Mary Webster, une ancêtre accusée de sorcellerie : Gilead sort de l'histoire américaine.","À ficher"],
     ["La règle d'Atwood","Ne rien mettre dans le roman qui ne soit déjà arrivé quelque part dans l'histoire.","À ficher"],
     ["The Testaments (2019, Booker Prize)","La suite, publiée 34 ans plus tard.","À ficher"]]],
-   ["Vidéo & audio",[
-    ["Film « A Quiet Passion » (Terence Davies, 2016) ou série « Dickinson » (Apple TV+, 2019-2021)","Pour comprendre Dickinson en images.","Vidéo"],
-    ["Investiture de Kennedy (1961)","Frost récite « The Gift Outright » (vidéo d'archive).","Vidéo"]]],
+   ["Films & séries · The Handmaid's Tale",[
+    ["The Handmaid's Tale (série Hulu, 2017-2025, avec Elisabeth Moss)","La saison 1 suit le roman de près ; à partir de la saison 2, la série invente au-delà du livre. À l'écrit, ne cite que le roman. À l'oral, comparer le « je » intérieur d'Offred et l'image est un excellent angle.","Série"],
+    ["The Handmaid's Tale (Volker Schlöndorff, 1990)","La première adaptation, scénarisée par le dramaturge Harold Pinter (prix Nobel 2005).","Film"],
+    ["The Testaments (série Hulu / Disney+, 2026)","La suite, adaptée du roman de 2019.","Série"],
+    ["Margaret Atwood: A Word After a Word After a Word Is Power (documentaire, 2019)","Atwood raconte la genèse du roman.","Documentaire"],
+    ["Les Fils de l'homme (Children of Men, Alfonso Cuarón, 2006)","Une autre dystopie de l'infertilité : la comparaison qui impressionne à l'oral.","Film"]]],
+   ["Films & séries · Jane Eyre",[
+    ["Jane Eyre (BBC, 2006, 4 épisodes, avec Ruth Wilson et Toby Stephens)","L'adaptation la plus complète : tout le roman en 4 heures.","Série"],
+    ["Jane Eyre (Cary Fukunaga, 2011, avec Mia Wasikowska et Michael Fassbender)","2h, fidèle à l'atmosphère gothique.","Film"],
+    ["Wide Sargasso Sea (téléfilm, 2006)","L'histoire de Bertha Mason, d'après Jean Rhys : la lecture postcoloniale en images.","Film"],
+    ["To Walk Invisible (BBC, 2016, de Sally Wainwright)","La vie des sœurs Brontë : comprendre d'où vient Jane.","Film"]]],
+   ["Films & séries · Frost & Dickinson",[
+    ["Robert Frost: A Lover's Quarrel with the World (Shirley Clarke, 1963)","Documentaire oscarisé, tourné avec Frost lui-même. Le titre reprend son épitaphe : « I had a lover's quarrel with the world. »","Documentaire"],
+    ["Voices & Visions (PBS, 1988) · épisodes « Robert Frost » et « Emily Dickinson »","Une heure chacun : lectures, entretiens, paysages de Nouvelle-Angleterre. La meilleure façon de comprendre leur pensée.","Documentaire"],
+    ["Le Cercle des poètes disparus (Peter Weir, 1989)","La poésie comme acte de liberté, avec un clin d'œil à « The Road Not Taken ».","Film"],
+    ["A Quiet Passion (Terence Davies, 2016)","La vie de Dickinson, grave et fidèle.","Film"],
+    ["Dickinson (série Apple TV+, 2019-2021)","Dickinson en version pop et anachronique : drôle, mais très documentée.","Série"],
+    ["Investiture de Kennedy (1961)","Frost récite « The Gift Outright » (vidéo d'archive).","Documentaire"]]],
    ["Si tu as le temps",[
     ["Jean Rhys, Wide Sargasso Sea (1966)","Court roman : au minimum, un résumé et la partie II.","Extrait ciblé"],
     ["Jay Parini, Robert Frost: A Life (1999)","Le chapitre correspondant à tes poèmes.","Extrait ciblé"]]]
@@ -1105,7 +1146,7 @@ const LIB=[
 ];
 function renderLib(){
   const el=document.getElementById("v-lib");
-  const tagCol={"Lire en entier":"var(--ink)","Extrait ciblé":"var(--M)","À ficher":"var(--H)","Vidéo":"var(--F)","Audio":"var(--A)"};
+  const tagCol={"Lire en entier":"var(--ink)","Extrait ciblé":"var(--M)","À ficher":"var(--H)","Vidéo":"var(--F)","Audio":"var(--A)","Film":"var(--F)","Série":"var(--F)","Documentaire":"var(--G)"};
   el.innerHTML=`<div class="top"><div><h1>Bibliothèque</h1><p>Livres, manuels et références par épreuve. Coche ce que tu as lu ou fiché.</p></div></div>
   <div class="note"><b>Règle d'or des références.</b> Une à deux par partie, toujours précises (auteur, titre, date) et au service de ton argument, jamais plaquées. Une référence bien utilisée vaut plus que dix citées. Les dossiers de classe passent avant tout le reste : les livres « Extrait ciblé » se lisent par chapitres choisis, pas en entier.</div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start">${LIB.map((x,xi)=>{
