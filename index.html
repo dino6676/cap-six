@@ -294,7 +294,7 @@ const START="2026-12-25",END="2027-01-14",SPORT_START="2026-11-30",VAC_START="20
 
 function tpl(ds){
   const w=parse(ds).getDay(), sp=ds>=SPORT_START;
-  if(ds>=VAC_START&&ds<VAC_END) return [["v1","07h30–09h30"],["@","09h30–09h45","Pause"],["v2","09h45–11h45"],["@","11h45–13h00","Déjeuner + 15 min de marche"],["v3","13h00–15h00"],["SPORT","15h15–16h45"],["v4","17h00–19h00"],["@","19h00–19h45","Dîner"],["v5","19h45–21h45"]];
+  if(ds>=VAC_START&&ds<VAC_END) return [["v0","07h00–07h30"],["v1","07h30–09h30"],["@","09h30–09h45","Pause"],["v2","09h45–11h45"],["@","11h45–13h00","Déjeuner + 15 min de marche"],["v3","13h00–15h00"],["SPORT","15h15–16h45"],["v4","17h00–19h00"],["@","19h00–19h45","Dîner"],["v5","19h45–21h45"]];
   return {
    1:[["matin","06h45–07h40"],["aller","07h55–08h30"],["@","08h30–12h30","Cours · Maths ×2, Anglais ×3"],sp?["SPORT","12h40–14h10"]:["midi","12h40–14h15"],["@","14h30–17h10","Cours · Français ×3"],["retour","17h10–17h45"],["s1","18h00–19h15"],["@","19h15–19h45","Dîner"],["s2","19h45–21h00"],["s3","21h10–21h50"]],
    2:[["matin","06h45–07h40"],["aller","07h55–08h30"],["@","08h30–12h45","Cours · Géographie ×3 (+ oraux de géo dès 11h15)"],["midi","12h50–13h55"],["@","14h00–16h30","Cours · Maths ×3"],["retour","16h30–17h05"],sp?["SPORT","17h15–18h45"]:["s1","17h20–18h45"],["@","18h50–19h20","Dîner"],["s2","19h30–20h50"],["s3","21h00–21h50"]],
@@ -336,12 +336,14 @@ const P={
  ["19h15–21h15","H","fiche","« L'Inde anglaise » · p. 71 → fin + fiche synthèse 1600-1857","Lecture rapide|2 pages : la conquête par la Compagnie, réformes, annexions|Si tu as un repas de Noël ce soir, fais ce bloc demain à 19h45 à la place de Diderot ch. IV-V"],
  ["22h30","R","bilan","Coucher",""]]},
 "2026-12-26":{
+ v0:["M","flash","Anki : formules de maths + chronologie de l'Inde","Rappel actif, pas de relecture"],
  v1:["M","exos","Analyse S4 (dérivées) + S5 (produit, quotient, variations)","S4 : les 5 définitions par cœur, ex. 3 dérivées A–I|S5 : (uv)' = u'v + uv' ; (u/v)' = (u'v − uv')/v² ; tangente ; tableaux de variation"],
  v2:["F","lecture","Diderot · Supplément · ch. I à III","Personnages : A et B, Orou, l'aumônier, le vieillard|Le discours du vieillard (ch. II) : à ficher en détail"],
  v3:["H","lecture","« Histoire de l'Inde moderne » · p. 225–349 (1818-1858)","La révolte des cipayes (1857) en détail : causes, déroulement, répression|1858 : fin de la Compagnie, passage à la Couronne"],
  v4:["A","oral","Frost · poèmes 1 et 2","Pour chacun : 3 lectures à voix haute, sens littéral, 3 procédés, 3 citations, analyse orale enregistrée (3 min)"],
  v5:["F","fiche","Diderot · ch. IV et V + fiche œuvre","Nature vs lois civiles et religieuses, critique de la morale européenne, forme du dialogue|10 citations"]},
 "2026-12-27":{
+ v0:["F","flash","Anki : dérivées + citations de Montaigne",""],
  v1:["M","exos","Primitives (vidéo 15 min) + Analyse S6 complète","Primitive de xⁿ ; aire = F(b) − F(a)|Ex. 1-2 puis ex. 3-5 au chrono"],
  v2:["H","lecture","Inde moderne · p. 350–450 (1858-1919)","Le Raj, Victoria impératrice (1877), le Congrès (1885), partition du Bengale (1905), Ligue musulmane (1906), Amritsar (1919)"],
  v3:["F","redac","Tableau Montaigne / Diderot + méthode + plan détaillé","Tableau : regard sur l'autre, nature / civilisation, critique de l'Europe, forme|Onglet Méthodes → méthode de la dissertation|Plan détaillé + intro rédigée sur un sujet « Ici et l'ailleurs »"],
@@ -353,49 +355,54 @@ const P={
  ["13h00–15h00","M","exos","Analyse S8 · exponentielle","(eˣ)' = eˣ, (e^u)' = u'·e^u|Études de x·eˣ et x²·eˣ : tangente horizontale, inflexion, primitive, aire"],
  ["15h15–16h45","S","sport","Sport · 1h30","🎧 Pendant la séance : Jane Eyre (audiobook)"],
  ["17h00–19h00","H","lecture","Inde moderne · p. 451–551 (1919-1939)","Gandhi, non-coopération (1920-1922), Marche du sel (1930), Government of India Act (1935)"],
- ["19h45–21h45","A","oral","Frost · poèmes 5 et 6",""]]},
+ ["19h45–21h45","A","oral","Frost · poèmes 5, 6 et 7","40 min par poème : sens, 3 procédés, 3 citations, analyse orale"]]},
 "2026-12-29":{
+ v0:["G","flash","Anki : chronologie de l'Inde + définitions de géo (chapitre 1)",""],
  v1:["M","exos","Analyse S9 + S10","Limites de eˣ, asymptote horizontale, étude de 1 + 2x·eˣ|Équations avec eˣ et ln, tangentes à ln, modèle de refroidissement"],
  v2:["H","fiche","Inde moderne · p. 552 → fin (1939-1948) + synthèse Inde 1600-1948","Quit India (1942), Direct Action Day (1946), indépendance et partition (1947), assassinat de Gandhi (1948)|Synthèse de 2 pages : toute la chronologie"],
  v3:["F","lecture","Germaine de Staël · contexte + chapitres clés","Coppet, l'exil, Napoléon, l'œuvre au programme"],
- v4:["A","fiche","Frost · poème 7 + tableau des 7 poèmes","Poèmes × thèmes × citations × procédés"],
+ v4:["A","fiche","Frost · tableau des 7 poèmes + Dickinson poèmes 1 et 2","Tableau : poèmes × thèmes × citations × procédés"],
  v5:["G","fiche","Géo · chapitre 2",""]},
 "2026-12-30":{
+ v0:["A","flash","Anki : citations de Frost + définitions de géo (chapitres 1-2)",""],
  v1:["M","exos","Analyse S11 (domaines) + géométrie S1 (vecteurs)","ln u : u > 0 ; 1/u : u ≠ 0 ; √u : u ≥ 0|Norme, colinéarité, combinaisons linéaires"],
  v2:["H","lecture","Traite · p. 1–100 (lecture stratégique)","Sommaire, introduction, chronologie|Fiche par tranche de 50 p"],
  v3:["F","fiche","Staël · fiche + tableau des 3 œuvres","Rapport à l'ailleurs, à l'autre, à sa propre culture"],
- v4:["A","oral","Dickinson · les 4 poèmes + comparaison avec Frost","Même protocole, version courte"],
+ v4:["A","fiche","Dickinson poèmes 3 et 4 (1h) + The Handmaid's Tale : contexte et structure (1h)","Atwood (1985), Gilead, la narratrice, les 15 parties et les chapitres « Night », le cadre des Historical Notes|Méthode : onglet Méthodes → « Connaître un roman à fond »"],
  v5:["M","exos","Géométrie S2 · aires, produit scalaire","|a₁b₂ − a₂b₁| ; ⟨a,b⟩ = a₁b₁ + a₂b₂ ; cos θ"]},
 "2026-12-31":{custom:[
  ["07h30–10h30","M","exam","Examen intermédiaire 1 · sujet 1 (3h)","Sans calculatrice ni formulaire, comme le vrai|72 points|Réponds directement sur l'énoncé"],
  ["10h45–11h45","M","exos","Correction + cahier d'erreurs","Onglet Méthodes → corrigé de contrôle"],
- ["13h00–15h00","G","fiche","Géo · chapitres 3 et 4",""],
+ ["13h00–15h00","G","fiche","Géo · chapitre 3","Méthode : onglet Méthodes → « Apprendre un chapitre de géo »"],
  ["15h15–16h45","S","sport","Sport","🎧 Pendant la séance : The Handmaid's Tale (1.5×)"],
  ["dès 17h00","R","bilan","Soirée libre · Nouvel An",""]]},
 "2027-01-01":{custom:[
- ["Matin","R","bilan","Repos",""],
- ["14h00–16h00","M","exos","Examen 1 : refaire à blanc tout ce qui a été raté + Analyse S12 ex. 1-2","(ln u)' = u'/u ; (√u)' = u'/(2√u) ; étude de x/(x²−4)"],
- ["16h15–18h00","H","lecture","Traite · p. 101–200",""]]},
+ ["10h00–12h00","G","fiche","Géo · chapitre 4",""],
+ ["13h30–15h30","M","exos","Examen 1 : refaire à blanc tout ce qui a été raté + Analyse S12 ex. 1-2","(ln u)' = u'/u ; (√u)' = u'/(2√u) ; étude de x/(x²−4)"],
+ ["15h45–17h15","S","sport","Sport","🎧 Pendant la séance : The Handmaid's Tale (1.5×)"],
+ ["17h30–19h00","H","lecture","Traite · p. 101–200",""],
+ ["19h45–21h15","G","fiche","Géo · chapitre 5",""]]},
 "2027-01-02":{
+ v0:["A","flash","Anki : citations de The Handmaid's Tale + géo (chapitres 1-5)",""],
  v1:["M","exos","Analyse S12 · études complètes — ex. 3-6","Le type d'exercice le plus proche de l'examen"],
  v2:["H","fiche","Traite · p. 201–300 + fiche synthèse 2 pages",""],
  v3:["A","fiche","Jane Eyre · fiche complète + 15 citations","Tu l'as écouté pendant le sport|Thèmes : indépendance, classe, religion, amour, colonies"],
  v4:["H","lecture","Toussaint · p. 1–150 (lecture stratégique)",""],
- v5:["A","chrono","Essay Frost chrono 2h","Thesis statement, PEAL, conclusion|Une référence Mozart (onglet Bibliothèque)"]},
+ v5:["A","fiche","The Handmaid's Tale · parties I à VII","Pour chaque partie : titre, résumé en une phrase, 2 citations|Carte des personnages"]},
 "2027-01-03":{custom:[
  ["07h30–10h30","M","exam","Examen intermédiaire 1 · sujet 4 (3h)","Sans calculatrice ni formulaire|Exercices 2 à 4 identiques au sujet 1 : objectif 100 %"],
  ["10h45–11h30","M","exos","Correction",""],
  ["13h00–15h00","H","fiche","Toussaint · p. 151–300 + fiche synthèse 2 pages",""],
  ["15h15–16h45","S","sport","Sport","🎧 Pendant la séance : The Handmaid's Tale, fin"],
- ["17h00–19h00","A","fiche","The Handmaid's Tale · passages clés + Historical Notes + fiche","Thèmes, structure, narration, 15 citations"],
- ["19h45–21h45","M","exos","Analyse S13 (division euclidienne) + S14 (asymptote oblique)",""]]},
+ ["17h00–19h00","A","fiche","The Handmaid's Tale · parties VIII à XV + Historical Notes","Même méthode : titre, résumé, 2 citations par partie|Les Historical Notes : qui parle, quand (2195), et pourquoi c'est glaçant"],
+ ["19h45–21h45","G","fiche","Géo · chapitre 6","Les 6 chapitres sont appris avant la semaine blanche"]]},
 "2027-01-04":{custom:[
  ["08h30–12h30","F","exam","SEMAINE BLANCHE · Français écrit (4h)","Même jour de la semaine et mêmes horaires que le vrai (lundi 11)|Sujet : onglet Méthodes → « Semaine blanche », à ouvrir à 8h30 seulement|20 min d'analyse, 40 min de plan, 2h40 de rédaction, 20 min de relecture"],
  ["13h30–14h30","F","exos","Correction · note-toi sur 6 avec la grille","Problématique, plan, exemples, citations, langue"],
  ["14h30–16h30","M","exos","Géométrie S3 (points, triangles) + S4 (droites paramétriques)",""],
  ["16h45–18h15","S","sport","Sport",""],
  ["19h00–21h00","H","flash","Préparer l'histoire de demain","Chronologies Inde, Traite, Toussaint|Relis tes plans et tes fiches de synthèse"],
- ["21h00–21h45","G","fiche","Géo · 5 sujets d'oral probables","Pour chacun : problématique + plan en mots-clés"]]},
+ ["21h00–21h45","G","fiche","Géo · 5 sujets d'oral probables (sur les 6 chapitres)","Pour chacun : problématique + plan en mots-clés"]]},
 "2027-01-05":{custom:[
  ["09h00–11h30","H","exam","SEMAINE BLANCHE · Histoire écrit (2h30)","Mêmes horaires que le vrai (mardi 12)|Sujet : onglet Méthodes → « Semaine blanche »|25 min de brouillon, 1h55 de rédaction, 10 min de relecture"],
  ["11h45–12h30","H","exos","Correction",""],
@@ -410,19 +417,19 @@ const P={
  ["15h15","A","exam","SEMAINE BLANCHE · Oral d'anglais : entrée 15h15, passage 15h30","15 min de préparation, puis 15 min d'oral|Sujet : onglet Méthodes → « Semaine blanche »|Jury : un proche, ou Claude en mode vocal · enregistre-toi"],
  ["16h00–16h30","A","exos","Réécoute de l'oral + 3 points à corriger",""],
  ["16h45–18h15","S","sport","Sport",""],
- ["19h00–21h00","A","flash","Préparer l'anglais écrit de demain","Citations des 4 œuvres, tableau Frost, fiches romans"]]},
+ ["19h00–21h00","A","flash","Préparer l'anglais écrit : fiche finale de The Handmaid's Tale + 20 citations par cœur","Récite-les à voix haute, puis citations de Frost, Dickinson et Jane Eyre"]]},
 "2027-01-07":{custom:[
  ["08h30–12h30","A","exam","SEMAINE BLANCHE · Anglais écrit (4h)","Mêmes horaires que le vrai (jeudi 14)|Sujets : onglet Méthodes → « Semaine blanche »"],
  ["13h30–14h30","A","exos","Correction",""],
- ["14h30–16h30","G","fiche","Géo · synthèse + réécoute de l'oral blanc",""],
+ ["14h30–16h30","G","fiche","Géo · synthèse des 6 chapitres + réécoute de l'oral blanc",""],
  ["16h45–18h15","S","sport","Sport",""],
  ["19h00–21h00","H","redac","Plans-types Inde : 1857, Gandhi, partition",""]]},
 "2027-01-08":{custom:[
  ["07h30–09h30","F","redac","Français · points faibles de la semaine blanche + 2 plans-types",""],
  ["09h45–11h45","H","redac","Plans-types Traite et Toussaint",""],
- ["13h00–15h00","M","exos","Cahier d'erreurs : refais à blanc tout ce qui a été raté",""],
+ ["13h00–15h00","M","exos","Analyse S13 + S14 (division euclidienne, asymptote oblique) + cahier d'erreurs",""],
  ["15h15–16h45","S","sport","Sport",""],
- ["17h00–19h00","A","oral","Oral d'anglais 15 + 15 (2e oral blanc) + citations",""],
+ ["17h00–19h00","A","oral","Oral d'anglais 15 + 15 (2e oral blanc) + The Handmaid's Tale par cœur","Récite les 20 citations|Résume chacune des 15 parties en une phrase, sans notes"],
  ["19h45–21h45","G","oral","Oral de géo 20 + 15 (2e oral blanc)",""]]},
 "2027-01-09":{custom:[
  ["08h30–10h30","F","chrono","Français : plan détaillé + intro en 2h","Sujet n°2 de la semaine blanche"],
@@ -479,7 +486,7 @@ const READS=[
  {id:"traite",s:"H",name:"Dossier Traite atlantique",unit:"p.",start:0,end:300,editEnd:true,ms:[["2026-12-29",0],["2026-12-30",100],["2027-01-01",200],["2027-01-02",300]]},
  {id:"tous",s:"H",name:"Dossier Toussaint Louverture",unit:"p.",start:0,end:300,editEnd:true,ms:[["2027-01-01",0],["2027-01-02",150],["2027-01-03",300]]},
  {id:"je",s:"A",name:"Jane Eyre",unit:"ch.",start:0,end:38,ms:[["2026-12-24",0],["2026-12-27",25],["2026-12-29",38]],note:"Audiobook pendant le sport et les trajets, puis fiche le 2/01."},
- {id:"ht",s:"A",name:"The Handmaid's Tale",unit:"parties",start:0,end:15,ms:[["2026-12-29",0],["2026-12-31",8],["2027-01-03",15]],note:"Audiobook en 1.5× pendant le sport, puis passages clés et fiche le 3/01."},
+ {id:"ht",s:"A",name:"The Handmaid's Tale",unit:"parties",start:0,end:15,ms:[["2026-12-30",0],["2027-01-02",7],["2027-01-03",15]],note:"Audiobook pendant le sport, puis étude partie par partie les 2 et 3/01, et 20 citations par cœur le 6/01."},
  {id:"mont",s:"F",name:"Montaigne · « Des Cannibales »",unit:"%",start:0,end:100,ms:[["2026-12-24",0],["2026-12-25",100]]},
  {id:"did",s:"F",name:"Diderot · Supplément au Voyage de Bougainville",unit:"%",start:0,end:100,ms:[["2026-12-25",0],["2026-12-26",100]]},
  {id:"stael",s:"F",name:"Germaine de Staël · œuvre au programme",unit:"%",start:0,end:100,ms:[["2026-12-28",0],["2026-12-29",60],["2026-12-30",100]]}
@@ -488,23 +495,25 @@ const READS=[
 /* Checklists par matière */
 const R10=(p)=>Array.from({length:10},(_,i)=>p+(i+1));
 const ITEMS={
- M:[["Analyse",["S1 · zéros, Δ, signes, inéquations (25/12)","S2 · transformations, fonctions par points (25/12)","S3 · graphes, intersections, paramètres (25/12)","S4 · définitions, pentes, dérivées (26/12)","S5 · dérivées, tangentes, variations (26/12)","S6 · série type examen + aires (27/12)","S7 · optimisation (5/01)","S8 · exponentielle (28/12)","S9 · limites, asymptotes (29/12)","S10 · équations exp / ln (29/12)","S11 · domaines de définition (30/12)","S12 · études complètes ln et √ (1-2/01)","S13 · division euclidienne (3/01)","S14 · asymptote oblique (3/01)","S15 · optimisation (5/01)"]],["Géométrie",["S1 · vecteurs (30/12)","S2 · aires, produit scalaire (30/12)","S3 · points, triangles (4/01)","S4 · droites paramétriques (4/01)","S5 à S8 de la classe (5/01)"]],["Examens tests",["Examen intermédiaire 0 · 3h, avec calculatrice (28/12)","Examen intermédiaire 1 · sujet 1 · 3h, sans calculatrice (31/12)","Examen intermédiaire 1 · sujet 4 · 3h, sans calculatrice (3/01)","Semaine blanche · série de Noël en 4h (6/01)","Cahier d'erreurs à jour","EXAMEN BLANC · mer. 13/01, 8h30"]]],
+ M:[["Analyse",["S1 · zéros, Δ, signes, inéquations (25/12)","S2 · transformations, fonctions par points (25/12)","S3 · graphes, intersections, paramètres (25/12)","S4 · définitions, pentes, dérivées (26/12)","S5 · dérivées, tangentes, variations (26/12)","S6 · série type examen + aires (27/12)","S7 · optimisation (5/01)","S8 · exponentielle (28/12)","S9 · limites, asymptotes (29/12)","S10 · équations exp / ln (29/12)","S11 · domaines de définition (30/12)","S12 · études complètes ln et √ (1-2/01)","S13 · division euclidienne (8/01)","S14 · asymptote oblique (8/01)","S15 · optimisation (5/01)"]],["Géométrie",["S1 · vecteurs (30/12)","S2 · aires, produit scalaire (30/12)","S3 · points, triangles (4/01)","S4 · droites paramétriques (4/01)","S5 à S8 de la classe (5/01)"]],["Examens tests",["Examen intermédiaire 0 · 3h, avec calculatrice (28/12)","Examen intermédiaire 1 · sujet 1 · 3h, sans calculatrice (31/12)","Examen intermédiaire 1 · sujet 4 · 3h, sans calculatrice (3/01)","Semaine blanche · série de Noël en 4h (6/01)","Cahier d'erreurs à jour","EXAMEN BLANC · mer. 13/01, 8h30"]]],
  F:[["Œuvres",["Montaigne lu + fiche (25/12)","Diderot lu + fiche (26/12)","Tableau + méthode + plan détaillé (27/12)","Staël lue (29/12)","Staël · fiche + tableau des 3 œuvres (30/12)","Références Mozart fichées (9/01)"]],["Dissertations",["Semaine blanche · français 4h (4/01)","Points faibles + plans-types (8/01)","Plan chrono sur le sujet n°2 (9/01)","EXAMEN BLANC · lun. 11/01, 8h30"]]],
  H:[["Inde 1600-1948",["L'Inde anglaise · p. 1-70 (25/12)","L'Inde anglaise · p. 71-fin + fiche (25/12)","Inde moderne · p. 225-349 · les cipayes (26/12)","Inde moderne · p. 350-450 · le Raj (27/12)","Inde moderne · p. 451-551 · Gandhi (28/12)","Inde moderne · p. 552-fin · la partition + synthèse (29/12)"]],["Traite atlantique",["p. 1-100 (30/12)","p. 101-200 (1/01)","p. 201-300 + fiche (2/01)"]],["Toussaint Louverture",["p. 1-150 (2/01)","p. 151-300 + fiche (3/01)"]],["Dissertations",["Semaine blanche · histoire 2h30 (5/01)","Plans-types Inde (7/01)","Plans-types Traite et Toussaint (8/01)","Plan chrono sur l'autre sujet (9/01)","EXAMEN BLANC · mar. 12/01, 9h00"]]],
- G:[["Oral · mar. 12/01, passage 14h10",["Inventaire du programme + chapitre 1 (27/12)","Chapitre 2 (29/12)","Chapitres 3 et 4 (31/12)","5 sujets probables (4/01)","Oral blanc n°1 · semaine blanche (5/01)","Synthèse (7/01)","Oral blanc n°2 (8/01)","Oral blanc n°3 (9/01)"]]],
- A:[["Poésie",["Frost · poèmes 1-2 (26/12)","Frost · poèmes 3-4 (27/12)","Frost · poèmes 5-6 (28/12)","Frost · poème 7 + tableau (29/12)","Dickinson · les 4 poèmes (30/12)","Essay Frost chrono (2/01)"]],["Romans",["Jane Eyre · audio pendant le sport","Jane Eyre · fiche complète + 15 citations (2/01)","The Handmaid's Tale · audio pendant le sport","The Handmaid's Tale · passages clés + fiche (3/01)"]],["Épreuves",["Semaine blanche · oral (6/01)","Semaine blanche · écrit 4h (7/01)","Oral blanc n°2 (8/01)","Oral blanc n°3 (9/01)","ORAL · mer. 13/01, passage 15h30","EXAMEN BLANC · jeu. 14/01, 8h30"]]]
+ G:[["Les 6 chapitres",["Inventaire + chapitre 1 (27/12)","Chapitre 2 (29/12)","Chapitre 3 (31/12)","Chapitre 4 (1/01)","Chapitre 5 (1/01)","Chapitre 6 (3/01)","Synthèse des 6 chapitres (7/01)"]],["Oral · mar. 12/01, passage 14h10",["5 sujets probables (4/01)","Oral blanc n°1 · semaine blanche (5/01)","Oral blanc n°2 (8/01)","Oral blanc n°3 (9/01)"]]],
+ A:[["Poésie",["Frost · poèmes 1-2 (26/12)","Frost · poèmes 3-4 (27/12)","Frost · poèmes 5-7 (28/12)","Tableau Frost + Dickinson 1-2 (29/12)","Dickinson 3-4 (30/12)"]],["Jane Eyre",["Audio pendant le sport","Fiche complète + 15 citations (2/01)"]],["The Handmaid's Tale",["Contexte et structure (30/12)","Audio pendant le sport (30/12-3/01)","Parties I-VII (2/01)","Parties VIII-XV + Historical Notes (3/01)","Fiche finale + 20 citations par cœur (6/01)","Les 15 parties résumées sans notes (8/01)"]],["Épreuves",["Semaine blanche · oral (6/01)","Semaine blanche · écrit 4h (7/01)","Oral blanc n°2 (8/01)","Oral blanc n°3 (9/01)","ORAL · mer. 13/01, passage 15h30","EXAMEN BLANC · jeu. 14/01, 8h30"]]]
 };
 
 const DEADLINES=[
  ["2026-12-25","H","« L'Inde anglaise » terminée",""],
  ["2026-12-28","M","Examen intermédiaire 0 · 3h, calculatrice + formulaire","Analyse S1-S6 faite avant."],
  ["2026-12-29","H","Inde complète (1600-1948)",""],
- ["2026-12-29","A","Les 7 poèmes de Frost travaillés",""],
+ ["2026-12-28","A","Les 7 poèmes de Frost travaillés",""],
  ["2026-12-31","M","Examen intermédiaire 1 · sujet 1 · 3h, sans calculatrice",""],
  ["2027-01-02","H","Traite terminée",""],
  ["2027-01-02","A","Jane Eyre terminé + fiche",""],
  ["2027-01-03","M","Examen intermédiaire 1 · sujet 4 · 3h, sans calculatrice","Les trois examens tests sont faits avant la semaine du 4 janvier."],
  ["2027-01-03","H","Toussaint terminé",""],
+ ["2027-01-03","G","Les 6 chapitres de géo appris",""],
+ ["2027-01-03","A","The Handmaid's Tale étudié en entier",""],
  ["2027-01-04","F","SEMAINE BLANCHE · Français écrit · 8h30-12h30",""],
  ["2027-01-05","H","SEMAINE BLANCHE · Histoire écrit · 9h00-11h30",""],
  ["2027-01-05","G","SEMAINE BLANCHE · Oral de géographie · entrée 13h50, passage 14h10",""],
@@ -943,6 +952,19 @@ function renderMeth(){
   <p><b>Poésie</b> : speaker, tone, imagery, structure, rhyme et meter. Frost : vers réguliers, langage simple et ambiguïté, nature comme miroir des choix humains. Dickinson : tirets, majuscules, rimes imparfaites (slant rhyme), common meter ; mort, foi, intériorité.</p>
   <p><b>Par poème, prépare</b> : 3 thèmes, 5 citations, 3 procédés formels, 1 lecture alternative.</p>
   <p><b>Romans</b> : intrigue par partie, arcs des personnages, 4 thèmes, 15 citations, contexte (Jane Eyre : 1847, roman victorien ; The Handmaid's Tale : 1985, dystopie).</p></div></details>
+ <details class="acc"><summary><span class="tchip" style="--c:var(--A)">Anglais</span> Connaître The Handmaid's Tale à fond</summary><div class="in">
+  <p><b>1. La structure</b> : 15 parties, qui alternent les chapitres « Night » (le présent intime d'Offred, ses souvenirs) et les parties du quotidien à Gilead. Le roman se termine par les « Historical Notes » : un colloque universitaire en 2195 qui étudie le récit d'Offred, retrouvé sur des cassettes.</p>
+  <p><b>2. Une fiche par partie</b> : le titre, un résumé en une phrase, 2 citations. À la fin, tu dois pouvoir résumer les 15 parties de mémoire, dans l'ordre.</p>
+  <p><b>3. La carte des personnages</b> : Offred, le Commandant (Fred), Serena Joy, Nick, Moira, Ofglen, Tante Lydia, Luke, la mère d'Offred, Janine / Ofwarren, Cora et Rita.</p>
+  <p><b>4. Les thèmes</b> : le pouvoir sur le corps des femmes · le langage (noms, interdits, Scrabble, « Nolite te bastardes carborundorum ») · la mémoire et le récit · la religion détournée · la résistance (Mayday) et la complicité.</p>
+  <p><b>5. Les symboles</b> : le rouge, les « Eyes », les ailes blanches, le jardin de Serena Joy, la fenêtre, les cérémonies (la « Ceremony », les « Salvagings », la « Particicution »), Jezebel's.</p>
+  <p><b>6. Par cœur</b> : 20 citations courtes, dans Anki, révisées chaque matin à 7h. Récite-les à voix haute : c'est ta méthode la plus efficace.</p></div></details>
+ <details class="acc"><summary><span class="tchip" style="--c:var(--G)">Géo</span> Apprendre un chapitre de géo en 2h</summary><div class="in">
+  <p><b>0h00-0h20</b> : survol du chapitre, repère les grandes parties et les notions.</p>
+  <p><b>0h20-1h10</b> : fiche d'une page : 5 à 8 définitions, 3 exemples précis et chiffrés, 1 exemple suisse si possible.</p>
+  <p><b>1h10-1h30</b> : un croquis simple à savoir refaire de mémoire (carte, schéma, flèches de flux).</p>
+  <p><b>1h30-1h50</b> : 3 sujets d'oral possibles sur ce chapitre, avec problématique et plan en mots-clés.</p>
+  <p><b>1h50-2h00</b> : définitions dans Anki, révisées le matin à 7h.</p></div></details>
  <details class="acc"><summary><span class="tchip" style="--c:var(--G)">Géo</span> / <span class="tchip" style="--c:var(--A)">Anglais</span> Les oraux du 12 et du 13 janvier</summary><div class="in">
   <p><b>Tes horaires</b> : géographie le mardi 12 janvier (entrée 13h50, passage 14h10, donc 20 min de préparation) ; anglais le mercredi 13 janvier (entrée 15h15, passage 15h30, donc 15 min de préparation). Aucune modification de passage n'est tolérée : arrive 10 min avant l'entrée.</p>
   <p><b>Prépa</b> : 2 min pour comprendre le sujet et poser la problématique, 10 min de plan en mots-clés (jamais de phrases rédigées), 3 min pour écrire l'intro et la conclusion. En géo, garde 5 min pour un croquis.</p>
